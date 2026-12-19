@@ -776,7 +776,6 @@ td,.result b,.valor input.cell,.difbox{font-variant-numeric:tabular-nums lining-
 <div class="dlg" id="finDlg" role="dialog" aria-modal="true" aria-labelledby="finTit" hidden>
   <div class="dlg-box fin-box">
     <h2 id="finTit">Torneo de Poker</h2>
-    <p class="note" id="finTxt">El torneo quedó cerrado. ¿Qué querés hacer?</p>
     <div class="fin-btns">
       <button class="btn fin-btn" type="button" id="finNuevo">Nuevo torneo</button>
       <button class="btn fin-btn" type="button" id="finHist">Historial</button>
@@ -1088,7 +1087,6 @@ function mostrarFin(){if(!S.definitivo)return;
   const otros=T.lista.filter(x=>x!==cur&&!x.S.definitivo);
   $('finOtros').innerHTML=otros.length?'<p class="note">Seguir con otro torneo abierto:</p>'+otros.map(t=>`<button type="button" class="btn" data-ir="${t.id}">${esc(nombreT(t.S))}</button>`).join(' '):'';
   $('finOtros').querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{cerrarFin();cambiarTorneo(b.dataset.ir)});
-  $('finTxt').textContent=(S.nombre?'«'+S.nombre+'» quedó cerrado.':'El torneo quedó cerrado.')+' ¿Qué querés hacer?';
   $('finDlg').hidden=false;setTimeout(()=>$('finNuevo').focus())}
 // La ventana de torneo cerrado no se puede cerrar: o Nuevo torneo o Historial.
 // Si se cancela lo que se eligió (formulario o clave) o se sale del historial, vuelve a aparecer.
