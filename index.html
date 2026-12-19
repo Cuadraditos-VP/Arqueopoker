@@ -775,7 +775,6 @@ td,.result b,.valor input.cell,.difbox{font-variant-numeric:tabular-nums lining-
 </div>
 <div class="dlg" id="finDlg" role="dialog" aria-modal="true" aria-labelledby="finTit" hidden>
   <div class="dlg-box fin-box">
-    <button type="button" class="fin-x" id="finX" aria-label="Cerrar" title="Cerrar (Esc)">×</button>
     <h2 id="finTit">Torneo de Poker</h2>
     <p class="note" id="finTxt">El torneo quedó cerrado. ¿Qué querés hacer?</p>
     <div class="fin-btns">
@@ -955,6 +954,7 @@ function showSheet(name){
   ['arqueo','entregas','cierre','historial'].forEach(s=>$('sheet-'+s).hidden=s!==name);
   try{localStorage.setItem(TABKEY,name)}catch(e){}
   if(typeof verInicio==='function'){if(name!=='historial')inicioHist=false;verInicio()}
+  if(typeof chequearFin==='function')chequearFin();
 }
 document.querySelectorAll('.tab[data-sheet]').forEach(t=>t.addEventListener('click',()=>showSheet(t.dataset.sheet)));
 let startTab='arqueo';try{startTab=localStorage.getItem(TABKEY)||'arqueo'}catch(e){}
@@ -1089,11 +1089,11 @@ function mostrarFin(){if(!S.definitivo)return;
   $('finOtros').innerHTML=otros.length?'<p class="note">Seguir con otro torneo abierto:</p>'+otros.map(t=>`<button type="button" class="btn" data-ir="${t.id}">${esc(nombreT(t.S))}</button>`).join(' '):'';
   $('finOtros').querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{cerrarFin();cambiarTorneo(b.dataset.ir)});
   $('finTxt').textContent=(S.nombre?'«'+S.nombre+'» quedó cerrado.':'El torneo quedó cerrado.')+' ¿Qué querés hacer?';
-  finDlg.hidden=false;setTimeout(()=>$('finNuevo').focus())}
-$('finX').addEventListener('click',cerrarFin);
-finDlg.addEventListener('keydown',e=>{if(e.key==='Escape')cerrarFin()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!finDlg.hidden&&$('pin').hidden)cerrarFin()});
-finDlg.addEventListener('click',e=>{if(e.target===finDlg)cerrarFin()});
+  $('finDlg').hidden=false;setTimeout(()=>$('finNuevo').focus())}
+// La ventana de torneo cerrado no se puede cerrar: o Nuevo torneo o Historial.
+// Si se cancela lo que se eligió (formulario o clave) o se sale del historial, vuelve a aparecer.
+function chequearFin(){if(S.definitivo&&$('finDlg').hidden&&$('ini').hidden&&$('pin').hidden&&$('dlg').hidden&&$('sheet-historial').hidden)mostrarFin()}
+['ini','pin','dlg'].forEach(id=>new MutationObserver(chequearFin).observe($(id),{attributes:true,attributeFilter:['hidden']}));
 $('finNuevo').addEventListener('click',()=>{cerrarFin();empezarTorneo()});
 $('finHist').addEventListener('click',()=>{cerrarFin();pedirClave('Ver el historial de cierres.',()=>{renderHist();showSheet('historial');window.scrollTo(0,0)})});
 // Al cerrar el comprobante del cierre definitivo, aparece la ventana final
@@ -1166,7 +1166,7 @@ function sinTorneo(){return !S.datosFijos&&!S.definitivo&&!(v(S.insc)||v(S.antic
 // mientras se completa Nuevo torneo, de fondo se ve la pantalla de inicio (no el torneo anterior)
 // y lo mismo con la ventana de torneo cerrado: el torneo anterior no se ve detrás (con × se vuelve a él)
 function verInicio(){const st=sinTorneo(),nuevo=!$('ini').hidden&&iniModo==='nuevo',fin=!$('finDlg').hidden;
-  $('inicio').hidden=!(nuevo||fin||(st&&!inicioHist));$('inicio').classList.toggle('vacio',nuevo||fin);$('histVolver').hidden=!st}
+  $('inicio').hidden=!(nuevo||fin||(st&&!inicioHist));$('inicio').classList.toggle('vacio',nuevo||fin);$('histVolver').hidden=!(st||S.definitivo)}
 new MutationObserver(()=>verInicio()).observe($('finDlg'),{attributes:true,attributeFilter:['hidden']});
 $('inicioNuevo').addEventListener('click',()=>empezarTorneo());
 $('inicioHist').addEventListener('click',()=>pedirClave('Ver el historial de cierres.',()=>{inicioHist=true;renderHist();showSheet('historial');window.scrollTo(0,0)}));
