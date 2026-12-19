@@ -398,7 +398,7 @@ th,.card-head h2,.summary .eyebrow,.top .tab{color:#5A3A2C}
 @media (min-width:1101px){.summary,.sheet,.dlg-box{zoom:var(--z)}
   /* todo el contenido con el mismo ancho que las dos columnas de Arqueo (2 × 512 + separación) */
   .wrap{max-width:calc(1034px * var(--z) + 32px)}}
-.ticket{width:72mm;margin:0 auto;padding:3mm 0;font:2.75mm/1.35 "Courier New",Consolas,monospace;color:#000;white-space:pre}
+.ticket{width:72mm;margin:0 auto;padding:3mm 0;font:700 3.6mm/1.3 "Courier New",Consolas,monospace;color:#000;white-space:pre}
 .ticket .b{font-weight:700}
 .dlg-imp{align-items:center;background:var(--xl-label);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .dlg-q{margin-right:auto;font-weight:700}
@@ -1394,14 +1394,14 @@ function docCierre(meta){
 }
 
 // ===== Ticket para impresora térmica de 80 mm (42 caracteres por renglón) =====
-const TW=42;
+const TW=32; // letras por renglón del ticket (80 mm): menos letras = letra más grande
 function ticketLineas(doc){
   const tmp=document.createElement('div');tmp.innerHTML=doc.html;
   const txt=n=>(n.textContent||'').replace(/\s+/g,' ').trim();
   const L=[];const sep=()=>L.push({t:'-'.repeat(TW)});
   const centro=(t,b)=>{t=t.slice(0,TW);const p=Math.max(0,Math.floor((TW-t.length)/2));L.push({t:' '.repeat(p)+t,b})};
   const par=(a,c,b)=>{a=a||'';c=c||'';if(a.length+c.length+1>TW){L.push({t:a.slice(0,TW),b});L.push({t:c.padStart(TW),b})}else L.push({t:a+c.padStart(TW-a.length),b})};
-  const tres=(a,m,c,b)=>{if(a.length>TW-22)a=a.replace(/\s*\(.*?\)/,'');const der=(m||'').padStart(7)+(c||'').padStart(15);if(a.length>TW-22){L.push({t:a.slice(0,TW),b});L.push({t:der.padStart(TW),b})}else L.push({t:a.padEnd(TW-22)+der,b})};
+  const tres=(a,m,c,b)=>{if(a.length>TW-19)a=a.replace(/\s*\(.*?\)/,'');const der=(m||'').padStart(6)+(c||'').padStart(13);if(a.length>TW-19){L.push({t:a.slice(0,TW),b});L.push({t:der.padStart(TW),b})}else L.push({t:a.padEnd(TW-19)+der,b})};
   const sinPeso=t=>t.replace(/^\$\s*/,'');
   for(const el of tmp.children){
     const tg=el.tagName;
@@ -1412,9 +1412,13 @@ function ticketLineas(doc){
     else if(tg==='TABLE'){
       const cab=el.querySelector('thead th');const billetes=cab&&/billete|ficha/i.test(txt(cab));
       const ths=[...el.querySelectorAll('thead th')].map(txt),cuatro=ths.length===4;
-      const c4=(a,b2,c,d,bold)=>L.push({t:a.slice(0,9).padEnd(9)+b2.slice(0,11).padStart(11)+c.slice(0,11).padStart(11)+d.slice(0,11).padStart(11),b:bold});
-      if(cuatro)c4(ths[0],ths[1].replace('Entrega actual','Actual'),ths[2].replace('+ Adelantos','+Adel.'),ths[3].replace(' hoy',''),true);
-      if(cuatro){for(const tr of el.querySelectorAll('tbody tr')){const c=[...tr.children].map(txt),tot=tr.classList.contains('tot');if(tot)L.push({t:'-'.repeat(TW)});c4(sinPeso(c[0]),sinPeso(c[1]),sinPeso(c[2]),sinPeso(c[3]),tot)}sep();continue}
+      // 4 columnas no entran en 32 letras: un bloque por renglón (billete y total, debajo el detalle)
+      if(cuatro){const n3=ths[3].replace(' hoy','');let hubo=false;
+        for(const tr of el.querySelectorAll('tbody tr')){const c=[...tr.children].map(txt),tot=tr.classList.contains('tot');
+          if(!tot&&[c[1],c[2],c[3]].every(x=>!/[1-9]/.test(x)))continue; // billetes en cero no se imprimen
+          if(tot){if(hubo)L.push({t:'-'.repeat(TW)})}else hubo=true;
+          par(c[0],n3+' '+c[3],true);par('  Actual '+c[1],'+ Adel. '+c[2])}
+        sep();continue}
       for(const tr of el.querySelectorAll('tbody tr')){
         const c=[...tr.children].map(txt),tot=tr.classList.contains('tot');
         if(c.length===1){L.push({t:c[0]});continue}
@@ -1437,7 +1441,7 @@ function imprimirTicket(doc){
   let ps=document.getElementById('pageTicket');
   if(!ps){ps=document.createElement('style');ps.id='pageTicket';document.head.appendChild(ps)}
   // "auto" no es válido para @page: se calcula el largo del ticket según la cantidad de renglones
-  const alto=Math.ceil(L.length*2.75*1.35+12);
+  const alto=Math.ceil(L.length*3.6*1.3+12);
   ps.textContent=`@page{size:80mm ${alto}mm;margin:0}@media print{html,body{width:80mm!important;margin:0!important;padding:0!important}#printArea{max-width:none!important;width:80mm!important;padding:0!important;margin:0!important}}`;
   const fin=()=>{ps.textContent='';removeEventListener('afterprint',fin)};addEventListener('afterprint',fin);
   window.print();
