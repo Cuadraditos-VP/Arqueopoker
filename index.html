@@ -124,7 +124,7 @@ input.cell.shake{animation:shake .25s 2;border-color:var(--chip)}
 .cuentas .t{background:var(--felt-soft)}
 @media (max-width:760px){.cuentas{grid-template-columns:minmax(0,1fr)}}
 .ini-box{width:min(380px,100%);grid-template-rows:none}
-.ini-caj{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ini-caj>input{min-width:0}
+.ini-caj{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}.ini-caj>.ini-jefe{font-weight:700;font-size:15px;min-height:1.2em;color:#2F7D5B}.ini-caj>.ini-jefe.mal{color:#B3261E}.ini-caj>input{min-width:0}
 .ini-f{display:grid;gap:4px}.ini-f>span{font-weight:700}
 .ini-in{border:1px solid #9C9488!important;border-radius:6px!important;background:#fff!important;min-height:44px;font-size:22px;text-align:right;padding:8px 10px;cursor:text;caret-color:auto}
 .summary{display:none!important}
@@ -798,7 +798,7 @@ td,.result b,.valor input.cell,.difbox{font-variant-numeric:tabular-nums lining-
     <label class="ini-f"><span>Nombre del torneo</span><input class="cell ini-in ini-t" id="iniNombre" type="text" autocapitalize="sentences" placeholder="Ej.: 18 hs, Satélite, Deepstack"></label>
     <label class="ini-f"><span>Fecha del torneo</span><input class="cell ini-in ini-t" id="iniFecha" type="date"></label>
     <label class="ini-f"><span>Legajo del jefe a cargo</span><input class="cell ini-in ini-t" id="iniJefe" type="text" inputmode="numeric" maxlength="6" placeholder="Ej.: 60301"><span class="ini-jefe" id="iniJefeNom" aria-live="polite"></span></label>
-    <div class="ini-f"><span>Cajeros</span><div class="ini-caj"><input class="cell ini-in ini-t" id="iniCaj1" type="text" autocapitalize="words" placeholder="Cajero 1" aria-label="Cajero 1"><input class="cell ini-in ini-t" id="iniCaj2" type="text" autocapitalize="words" placeholder="Cajero 2" aria-label="Cajero 2"></div></div>
+    <div class="ini-f"><span>Legajos de los cajeros</span><div class="ini-caj"><input class="cell ini-in ini-t" id="iniCaj1" type="text" inputmode="numeric" maxlength="6" placeholder="Cajero 1" aria-label="Legajo del cajero 1"><input class="cell ini-in ini-t" id="iniCaj2" type="text" inputmode="numeric" maxlength="6" placeholder="Cajero 2" aria-label="Legajo del cajero 2"><span class="ini-jefe" id="iniCaj1Nom" aria-live="polite"></span><span class="ini-jefe" id="iniCaj2Nom" aria-live="polite"></span></div></div>
     <label class="ini-f"><span>Valor de la inscripción</span><input class="cell ini-in" id="iniValor" inputmode="numeric"></label>
     <div class="ini-f"><span>Tipo de torneo</span><div class="ini-b" role="radiogroup"><button class="btn" type="button" data-ib="1" role="radio">Con bounty</button><button class="btn" type="button" data-ib="0" role="radio">Sin bounty</button></div></div>
     <label class="ini-f" id="iniCargoF"><span>Cargo de fichas</span><input class="cell ini-in" id="iniCargo" inputmode="numeric"></label>
@@ -1039,6 +1039,12 @@ $('btnAdd').addEventListener('click',()=>{
 // Jefes habilitados: con el legajo se designa el jefe a cargo (no hace falta clave)
 const JEFES={60198:'PAZ, C',60219:'PAZ, L',60228:'ALVAREZ',60238:'BORLANDELLI',60243:'CAPECHE',60254:'DE CARLO',60262:'FILLON',60280:'LANCELLOTTI',60287:'MELE',60296:'MORALES',60299:'MURATORI',
   60301:'NEMARIC',60423:'RIVAS',60457:'ESPINOZA',60502:'PIÑERO',60613:'CANTERO',60616:'KYRIACO',60636:'CASANOVA',60668:'ANTELO',60713:'RAMOS',60718:'SOSNICKI',60823:'PEREYRA'};
+// Cajeros habilitados (legajo → apellido), de la programación de cajeros
+const CAJEROS={61199:'LAFARGA',62112:'MENDOZA',60666:'AGUIAR',62095:'GONZÁLEZ, SANTI',61951:'SEMENZA',62034:'RIVERO',61172:'AGÜERO',61911:'ACOSTA',60856:'SIMONIT',62108:'BORRAJO',61184:'ORTIZ, OSCAR',49550:'MOLINA',61989:'ROMERO',61975:'PAVÓN',61945:'ORIETA, BELÉN',61919:'PÉREZ, ITATÍ',62033:'CEJA',62104:'ÁLVAREZ, JULIAN',61208:'PRETTO',50788:'LÓPEZ',60996:'GODOY',61971:'MARTÍNEZ',62087:'VENTRIGLIA',50564:'SIFUENTES',61051:'DÍAZ, JESÚS',62109:'GOLDSCHLAGER',60926:'PARRADO',61920:'ROJAS',62053:'ORONÁ',60934:'SÁNCHEZ, TOTI',61439:'FERNÁNDEZ',61049:'SÁNCHEZ, CL',60454:'OLMEDO',62106:'TEVEZ',60754:'FAISAL',62093:'DOMÍNGUEZ',62114:'GODMAN',62113:'STAHL',61953:'ZUBILLAGA',61962:'DÍAZ, VALENTÍN',61980:'CARRIZO',50827:'TRIVIÑO',61009:'LUCERO',50824:'ABALSAMO',62049:'ACEVEDO',61912:'ARES',61918:'ORIETA, BRENDA',50961:'GONZÁLEZ, KEVIN',61047:'AZARIO',62081:'CUADRA',61996:'REDRUELLO',62046:'ALONSO',60894:'GUAGNINI',62117:'PIÑERO, JULIAN',60796:'GIORGIO',62085:'PÉREZ, SANTIAGO',60698:'LUNA',61970:'LEGUIZAMÓN',60458:'SATTLER',62116:'AIRALA',61915:'IGLESIAS',61008:'LEYES',61957:'BARRIONUEVO',62115:'DI RUSSO'};
+const cajLeg=n=>$('iniCaj'+n).value.replace(/\D/g,'');
+function verCaj(n){const l=cajLeg(n),nom=CAJEROS[l],el=$('iniCaj'+n+'Nom');
+  el.className='ini-jefe'+(l&&!nom&&l.length>=5?' mal':'');el.textContent=nom||(l.length>=5?'Legajo no habilitado':'');return nom}
+[1,2].forEach(n=>$('iniCaj'+n).addEventListener('input',()=>{$('iniCaj'+n).value=cajLeg(n);verCaj(n);$('iniErr').hidden=true}));
 const jefeLeg=()=>$('iniJefe').value.replace(/\D/g,'');
 function verJefe(){const l=jefeLeg(),n=JEFES[l],el=$('iniJefeNom');
   el.className='ini-jefe'+(l&&!n&&l.length>=5?' mal':'');el.textContent=n?'Jefe: '+n:(l.length>=5?'Legajo no habilitado':'');return n}
@@ -1054,7 +1060,7 @@ function pedirDatos(titulo,base,ok,modo){
   const hoy=new Date(),iso=new Date(hoy-hoy.getTimezoneOffset()*6e4).toISOString().slice(0,10);
   $('iniNombre').value=base.nombre||'';$('iniFecha').value=base.fecha||iso;$('iniJefe').value=base.jefeLeg||'';verJefe();
   // Al corregir, el jefe queda fijo: corrige el legajo logueado (el que inició el torneo)
-  {const fijo=iniModo==='corregir'&&!!JEFES[base.jefeLeg];const j=$('iniJefe');j.readOnly=fijo;j.classList.toggle('fijo',fijo);j.title=fijo?'Legajo logueado. No se cambia al corregir.':'';if(fijo)$('iniJefeNom').textContent='Jefe: '+JEFES[base.jefeLeg]+' · legajo logueado'}{const c=(base.cajeros||'').split(/[,;]+/).map(x=>x.trim()).filter(Boolean);$('iniCaj1').value=c[0]||'';$('iniCaj2').value=c.slice(1).join(', ')}
+  {const fijo=iniModo==='corregir'&&!!JEFES[base.jefeLeg];const j=$('iniJefe');j.readOnly=fijo;j.classList.toggle('fijo',fijo);j.title=fijo?'Legajo logueado. No se cambia al corregir.':'';if(fijo)$('iniJefeNom').textContent='Jefe: '+JEFES[base.jefeLeg]+' · legajo logueado'}{const c=base.cajLeg||((base.cajeros||'').match(/\d{5,6}/g)||[]);[1,2].forEach(n=>{$('iniCaj'+n).value=c[n-1]||'';verCaj(n)})}
   $('iniValor').value=v(base.valor)?fmt(v(base.valor)):'';$('iniCargo').value=v(base.cargo)?fmt(v(base.cargo)):'';
   iniBounty(base.bounty!==false);$('ini').hidden=false;verInicio();setTimeout(()=>{$('iniNombre').focus()});
 }
@@ -1062,17 +1068,19 @@ function pedirDatos(titulo,base,ok,modo){
 $('iniValor').addEventListener('keydown',e=>{if(e.key==='Enter'&&iniNum('iniValor')){e.preventDefault();document.querySelector('[data-ib="'+(iniB?1:0)+'"]').focus()}});
 $('iniForm').addEventListener('submit',ev=>{ev.preventDefault();
   const valor=iniNum('iniValor'),cargo=iniB?iniNum('iniCargo'):0,err=$('iniErr');
-  const nombre=$('iniNombre').value.trim()||('Torneo '+(T.lista.length+(iniModo==='agregar'?1:0))),fecha=$('iniFecha').value,jefeL=jefeLeg(),jefe=JEFES[jefeL]?JEFES[jefeL]+' (Leg. '+jefeL+')':'',caj1=$('iniCaj1').value.trim(),caj2=$('iniCaj2').value.trim(),cajeros=[caj1,caj2].filter(Boolean).join(', ');
+  const nombre=$('iniNombre').value.trim()||('Torneo '+(T.lista.length+(iniModo==='agregar'?1:0))),fecha=$('iniFecha').value,jefeL=jefeLeg(),jefe=JEFES[jefeL]?JEFES[jefeL]+' (Leg. '+jefeL+')':'',caj1=cajLeg(1),caj2=cajLeg(2),cajeros=[caj1,caj2].map(l=>CAJEROS[l]+' (Leg. '+l+')').join(', ');
   if(!fecha){err.textContent='Falta la fecha del torneo.';err.hidden=false;$('iniFecha').focus();return}
   if(!jefe){err.textContent=jefeL?'El legajo '+jefeL+' no está habilitado como jefe.':'Falta el legajo del jefe a cargo.';err.hidden=false;$('iniJefe').focus();return}
-  if(!caj1||!caj2){err.textContent=!caj1&&!caj2?'Faltan los dos cajeros.':'Falta el '+(!caj1?'cajero 1':'cajero 2')+'.';err.hidden=false;$(!caj1?'iniCaj1':'iniCaj2').focus();return}
+  if(!caj1||!caj2){err.textContent=!caj1&&!caj2?'Faltan los legajos de los dos cajeros.':'Falta el legajo del '+(!caj1?'cajero 1':'cajero 2')+'.';err.hidden=false;$(!caj1?'iniCaj1':'iniCaj2').focus();return}
+  {const mal=[caj1,caj2].findIndex(l=>!CAJEROS[l]);if(mal>=0){const l=[caj1,caj2][mal];err.textContent='El legajo '+l+' no está en la lista de cajeros.';err.hidden=false;$('iniCaj'+(mal+1)).focus();return}}
+  if(caj1===caj2){err.textContent='Los dos cajeros tienen el mismo legajo.';err.hidden=false;$('iniCaj2').focus();return}
   if(!valor){err.textContent='Falta el valor de la inscripción.';err.hidden=false;$('iniValor').focus();return}
   if(iniB&&!cargo){err.textContent='Falta el cargo de fichas.';err.hidden=false;$('iniCargo').focus();return}
-  $('ini').hidden=true;const f=iniOk;iniOk=null;f&&f({valor,bounty:iniB,cargo,fecha,jefe,jefeLeg:jefeL,cajeros,nombre});
+  $('ini').hidden=true;const f=iniOk;iniOk=null;f&&f({valor,bounty:iniB,cargo,fecha,jefe,jefeLeg:jefeL,cajeros,cajLeg:[caj1,caj2],nombre});
 });
 $('iniNo').onclick=()=>{$('ini').hidden=true;iniOk=null;verInicio()};
 $('ini').addEventListener('keydown',e=>{if(e.key==='Escape'){$('ini').hidden=true;iniOk=null;verInicio()}});
-function aplicarDatos(d){S.valor=d.valor;S.bounty=d.bounty;S.cargo=d.cargo;S.fecha=d.fecha;S.jefe=d.jefe;S.jefeLeg=d.jefeLeg;S.cajeros=d.cajeros;S.nombre=d.nombre;S.datosFijos=true;buildInputs();renderEntregas();update()}
+function aplicarDatos(d){S.valor=d.valor;S.bounty=d.bounty;S.cargo=d.cargo;S.fecha=d.fecha;S.jefe=d.jefe;S.jefeLeg=d.jefeLeg;S.cajLeg=d.cajLeg;S.cajeros=d.cajeros;S.nombre=d.nombre;S.datosFijos=true;buildInputs();renderEntregas();update()}
 // Pantalla final (torneo cerrado): Nuevo torneo (con legajo del jefe) e Historial (con clave)
 const finDlg=$('finDlg'),cerrarFin=()=>{finDlg.hidden=true};
 function mostrarFin(){if(!S.definitivo)return;
