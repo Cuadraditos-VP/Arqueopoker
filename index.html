@@ -400,9 +400,6 @@ th,.card-head h2,.summary .eyebrow,.top .tab{color:#5A3A2C}
   .wrap{max-width:calc(1034px * var(--z) + 32px)}}
 .ticket{width:72mm;margin:0 auto;padding:3mm 0;font:2.75mm/1.35 "Courier New",Consolas,monospace;color:#000;white-space:pre}
 .ticket .b{font-weight:700}
-/* ticket horizontal (prueba): el texto va girado y a lo largo del rollo, en bloques uno al lado del otro */
-.ticketH{display:flex;align-items:flex-start;font:700 3.6mm/1.25 "Courier New",Consolas,monospace;color:#000;white-space:pre;transform-origin:0 0}
-.ticketH .bloque{flex:none;padding:0 3mm}.ticketH .bloque+.bloque{border-left:1px dashed #000}
 .dlg-imp{align-items:center;background:var(--xl-label);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .dlg-q{margin-right:auto;font-weight:700}
 
@@ -754,7 +751,7 @@ td,.result b,.valor input.cell,.difbox{font-variant-numeric:tabular-nums lining-
     <div class="card-head"><h2 id="dlgTitulo"></h2></div>
     <div class="dlg-doc doc" id="dlgDoc"></div>
     <textarea id="dlgTxt" readonly hidden aria-label="Texto para compartir"></textarea>
-    <div class="dlg-btns dlg-imp" id="dlgImpOpc" hidden><span class="dlg-q">¿Dónde imprimís?</span><button class="btn" type="button" id="dlgVolver">Cancelar</button><button class="btn primary" type="button" id="dlgHoja">Hoja común (A4)</button><button class="btn primary" type="button" id="dlgTicket">Ticket fiscal (80 mm)</button><button class="btn" type="button" id="dlgTicketH">Ticket horizontal (prueba)</button></div>
+    <div class="dlg-btns dlg-imp" id="dlgImpOpc" hidden><span class="dlg-q">¿Dónde imprimís?</span><button class="btn" type="button" id="dlgVolver">Cancelar</button><button class="btn primary" type="button" id="dlgHoja">Hoja común (A4)</button><button class="btn primary" type="button" id="dlgTicket">Ticket fiscal (80 mm)</button></div>
     <div class="dlg-btns" id="dlgBtns"><button class="btn" type="button" id="dlgNo">No, gracias</button><button class="btn" type="button" id="dlgShare">Compartir texto</button><button class="btn" type="button" id="dlgImg">Compartir imagen</button><button class="btn primary" type="button" id="dlgImp">Imprimir</button></div>
 
   </div>
@@ -1381,6 +1378,7 @@ function docCierre(meta){
   const hay=sumB(S.caja,BILLETES),debe=E.entradas+vendidas-A.total,dif=hay-debe;
   const html=`<h1>Torneo de Poker · Cierre</h1><p class="sub">${S.nombre?esc(S.nombre)+' · ':''}${esc(F)} · ${esc(Hh)} hs · ${bo?'Con bounty':'Sin bounty'} · Inscripción ${fmt(E.valor)}</p>
     <h2>Entradas</h2>${E.html}
+    ${bo?kv('Fichas vendidas',fmt(vendidas)):''}
     <h2>Adelantos</h2>${A.html}
     <h2>Resultado</h2><table><tbody>
       <tr><td>Debe haber en caja</td><td>${fmt(debe)}</td></tr>
@@ -1389,7 +1387,7 @@ function docCierre(meta){
     <h2>Entrega actual</h2>${tablaBilletes(act)}
     ${bo?`<h2>Cierre de fichas (aparte)</h2>${tablaBilletes(S.cierre)}`:''}${firmas}`;
   const text=`Torneo de Poker · Cierre\n${F} · ${Hh} hs · ${bo?'Con bounty':'Sin bounty'}\n\n`+
-    `Vendido hoy: ${fmt(E.entradas)} (${miles(E.n)} entradas)\n`+
+    `Vendido hoy: ${fmt(E.entradas)} (${miles(E.n)} entradas)\n`+(bo?`Fichas vendidas: ${fmt(vendidas)}\n`:'')+
     `Adelantos: ${fmt(A.total)}\n\nDebe haber en caja: ${fmt(debe)}\nHay en caja: ${fmt(hay)}\nDiferencia: ${estado(dif,'Caja correcta')}\n\n`+
     `Entrega actual: ${fmt(sumB(act,BILLETES))}\n${lineasBilletes(act)}`+(bo?`\n\nCierre de fichas: ${fmt(sumB(S.cierre,BILLETES))}\n${lineasBilletes(S.cierre)}`:'');
   return {titulo:'Cierre del arqueo',html,text};
@@ -1416,12 +1414,10 @@ function ticketLineas(doc){
       const ths=[...el.querySelectorAll('thead th')].map(txt),cuatro=ths.length===4;
       const c4=(a,b2,c,d,bold)=>L.push({t:a.slice(0,9).padEnd(9)+b2.slice(0,11).padStart(11)+c.slice(0,11).padStart(11)+d.slice(0,11).padStart(11),b:bold});
       if(cuatro)c4(ths[0],ths[1].replace('Entrega actual','Actual'),ths[2].replace('+ Adelantos','+Adel.'),ths[3].replace(' hoy',''),true);
-      if(cuatro){for(const tr of el.querySelectorAll('tbody tr')){const c=[...tr.children].map(txt),tot=tr.classList.contains('tot');if(!tot&&[c[1],c[2],c[3]].every(x=>!/[1-9]/.test(x)))continue; // billetes en cero no se imprimen
-if(tot)L.push({t:'-'.repeat(TW)});c4(sinPeso(c[0]),sinPeso(c[1]),sinPeso(c[2]),sinPeso(c[3]),tot)}sep();continue}
+      if(cuatro){for(const tr of el.querySelectorAll('tbody tr')){const c=[...tr.children].map(txt),tot=tr.classList.contains('tot');if(tot)L.push({t:'-'.repeat(TW)});c4(sinPeso(c[0]),sinPeso(c[1]),sinPeso(c[2]),sinPeso(c[3]),tot)}sep();continue}
       for(const tr of el.querySelectorAll('tbody tr')){
         const c=[...tr.children].map(txt),tot=tr.classList.contains('tot');
         if(c.length===1){L.push({t:c[0]});continue}
-        if(billetes&&!tot&&c.length===3&&!/[1-9]/.test(c[1]))continue; // billetes o fichas en cero no se imprimen
         if(tot&&L.length&&L[L.length-1].t!=='-'.repeat(TW))L.push({t:' '.repeat(TW-16)+'-'.repeat(16)});
         if(billetes&&!tot&&c.length===3)par(sinPeso(c[0])+' x '+c[1],c[2]);
         else if(c.length===2)par(c[0],c[1],tot);
@@ -1443,26 +1439,6 @@ function imprimirTicket(doc){
   // "auto" no es válido para @page: se calcula el largo del ticket según la cantidad de renglones
   const alto=Math.ceil(L.length*2.75*1.35+12);
   ps.textContent=`@page{size:80mm ${alto}mm;margin:0}@media print{html,body{width:80mm!important;margin:0!important;padding:0!important}#printArea{max-width:none!important;width:80mm!important;padding:0!important;margin:0!important}}`;
-  const fin=()=>{ps.textContent='';removeEventListener('afterprint',fin)};addEventListener('afterprint',fin);
-  window.print();
-}
-// Ticket horizontal (prueba): mismas líneas que el ticket, giradas 90° para que el renglón vaya a lo largo del rollo.
-// Como el ancho del papel (72 mm útiles) da para pocos renglones, el ticket se parte en bloques uno detrás del otro.
-function imprimirTicketH(doc){
-  if(window.self!==window.top){toast('Para imprimir, abrí el archivo HTML en el navegador. Dentro de Claude no se puede.');return}
-  const L=ticketLineas(doc);while(L.length&&!L[L.length-1].t.trim())L.pop();
-  const F=3.6,LH=F*1.25,ALTO=70,POR=Math.floor(ALTO/LH);
-  // se parte en bloques de POR renglones; se prefiere cortar en una línea de guiones (fin de sección)
-  const bloques=[];let i=0;
-  while(i<L.length){let fin=Math.min(i+POR,L.length);
-    if(fin<L.length){for(let k=fin-1;k>fin-Math.ceil(POR*.6)&&k>i;k--)if(/^-+$/.test(L[k].t)){fin=k+1;break}}
-    let b=L.slice(i,fin);while(b.length&&(!b[0].t.trim()||/^-+$/.test(b[0].t)))b.shift();if(b.length)bloques.push(b);i=fin}
-  const colW=TW*0.6*F+6,largo=Math.ceil(bloques.length*colW+10);
-  $('printArea').innerHTML='<div class="ticketH">'+bloques.map(b=>'<div class="bloque">'+b.map(l=>`<div${l.b?' class="b"':''}>${esc(l.t)||'&nbsp;'}</div>`).join('')+'</div>').join('')+'</div>';
-  $('printArea').firstChild.style.transform='translateX(76mm) translateY(5mm) rotate(90deg)';
-  let ps=document.getElementById('pageTicket');
-  if(!ps){ps=document.createElement('style');ps.id='pageTicket';document.head.appendChild(ps)}
-  ps.textContent=`@page{size:80mm ${largo}mm;margin:0}@media print{html,body{width:80mm!important;margin:0!important;padding:0!important}#printArea{max-width:none!important;width:80mm!important;height:${largo}mm!important;padding:0!important;margin:0!important;overflow:hidden}}`;
   const fin=()=>{ps.textContent='';removeEventListener('afterprint',fin)};addEventListener('afterprint',fin);
   window.print();
 }
@@ -1543,7 +1519,7 @@ function dialogo(doc,pregunta){
   // Imprimir despliega las dos opciones arriba de los botones; compartir sigue siempre a mano
   $('dlgImp').onclick=()=>{const o=$('dlgImpOpc');o.hidden=!o.hidden;if(!o.hidden)$('dlgTicket').focus()};
   $('dlgVolver').onclick=()=>{$('dlgImpOpc').hidden=true;$('dlgImp').focus()};
-  $('dlgHoja').onclick=()=>{$('dlgImpOpc').hidden=true;imprimir(doc)};$('dlgTicket').onclick=()=>{$('dlgImpOpc').hidden=true;imprimirTicket(doc)};$('dlgTicketH').onclick=()=>{$('dlgImpOpc').hidden=true;imprimirTicketH(doc)};
+  $('dlgHoja').onclick=()=>{$('dlgImpOpc').hidden=true;imprimir(doc)};$('dlgTicket').onclick=()=>{$('dlgImpOpc').hidden=true;imprimirTicket(doc)};
   $('dlgShare').onclick=()=>compartir(doc);$('dlgImg').onclick=()=>compartirImagen(doc);
   $('dlg').hidden=false;$('dlgImp').focus();
 }
