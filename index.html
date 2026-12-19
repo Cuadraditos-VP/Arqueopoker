@@ -1414,10 +1414,12 @@ function ticketLineas(doc){
       const ths=[...el.querySelectorAll('thead th')].map(txt),cuatro=ths.length===4;
       const c4=(a,b2,c,d,bold)=>L.push({t:a.slice(0,9).padEnd(9)+b2.slice(0,11).padStart(11)+c.slice(0,11).padStart(11)+d.slice(0,11).padStart(11),b:bold});
       if(cuatro)c4(ths[0],ths[1].replace('Entrega actual','Actual'),ths[2].replace('+ Adelantos','+Adel.'),ths[3].replace(' hoy',''),true);
-      if(cuatro){for(const tr of el.querySelectorAll('tbody tr')){const c=[...tr.children].map(txt),tot=tr.classList.contains('tot');if(tot)L.push({t:'-'.repeat(TW)});c4(sinPeso(c[0]),sinPeso(c[1]),sinPeso(c[2]),sinPeso(c[3]),tot)}sep();continue}
+      if(cuatro){for(const tr of el.querySelectorAll('tbody tr')){const c=[...tr.children].map(txt),tot=tr.classList.contains('tot');if(!tot&&[c[1],c[2],c[3]].every(x=>!/[1-9]/.test(x)))continue; // billetes en cero no se imprimen
+if(tot)L.push({t:'-'.repeat(TW)});c4(sinPeso(c[0]),sinPeso(c[1]),sinPeso(c[2]),sinPeso(c[3]),tot)}sep();continue}
       for(const tr of el.querySelectorAll('tbody tr')){
         const c=[...tr.children].map(txt),tot=tr.classList.contains('tot');
         if(c.length===1){L.push({t:c[0]});continue}
+        if(billetes&&!tot&&c.length===3&&!/[1-9]/.test(c[1]))continue; // billetes o fichas en cero no se imprimen
         if(tot&&L.length&&L[L.length-1].t!=='-'.repeat(TW))L.push({t:' '.repeat(TW-16)+'-'.repeat(16)});
         if(billetes&&!tot&&c.length===3)par(sinPeso(c[0])+' x '+c[1],c[2]);
         else if(c.length===2)par(c[0],c[1],tot);
