@@ -1,5 +1,5 @@
 // Arqueo Poker: funciona sin internet y se actualiza sola cuando hay conexión
-const CACHE = 'arqueo-poker-v19';
+const CACHE = 'arqueo-poker-v20';
 const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
