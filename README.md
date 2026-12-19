@@ -25,6 +25,7 @@ Una vez instalada funciona sin internet. Cuando subas una versión nueva a GitHu
 - **Arqueo:** valor de inscripción, anticipadas, inscripciones, recompras, cargo y fichas que quedan, y el conteo de caja (lo que hay ahora).
 - **Entregas anticipadas:** armá la entrega y tocá **Registrar**. Los billetes se descuentan solos del conteo. Se puede imprimir o compartir (texto o imagen).
 - **Cierre total:** cierre de fichas (se entrega aparte) y conciliación por billete, cada uno con su comprobante.
+- **Cierre de poker en ticket (80 mm):** sale horizontal en 3 columnas (datos, billetes y firmas), con letra grande. Si la ticketera no lo imprime bien, usá **Ticket vertical (reserva)**.
 - **Cerrar arqueo:** guarda la noche en el **Historial** y ofrece imprimir o compartir.
 - **Historial:** ver o reimprimir cierres anteriores, **Exportar a Excel** (.csv) y **Descargar / Restaurar copia de seguridad**.
 - **Nuevo arqueo:** empieza una noche nueva. Mantiene el valor de inscripción y el cargo de fichas.
