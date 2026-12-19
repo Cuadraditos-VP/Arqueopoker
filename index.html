@@ -1056,7 +1056,7 @@ function pedirDatos(titulo,base,ok,modo){
   // Al corregir, el jefe queda fijo: corrige el legajo logueado (el que inició el torneo)
   {const fijo=iniModo==='corregir'&&!!JEFES[base.jefeLeg];const j=$('iniJefe');j.readOnly=fijo;j.classList.toggle('fijo',fijo);j.title=fijo?'Legajo logueado. No se cambia al corregir.':'';if(fijo)$('iniJefeNom').textContent='Jefe: '+JEFES[base.jefeLeg]+' · legajo logueado'}{const c=(base.cajeros||'').split(/[,;]+/).map(x=>x.trim()).filter(Boolean);$('iniCaj1').value=c[0]||'';$('iniCaj2').value=c.slice(1).join(', ')}
   $('iniValor').value=v(base.valor)?fmt(v(base.valor)):'';$('iniCargo').value=v(base.cargo)?fmt(v(base.cargo)):'';
-  iniBounty(base.bounty!==false);$('ini').hidden=false;setTimeout(()=>{$('iniNombre').focus()});
+  iniBounty(base.bounty!==false);$('ini').hidden=false;verInicio();setTimeout(()=>{$('iniNombre').focus()});
 }
 [['iniNombre','iniFecha'],['iniFecha','iniJefe'],['iniJefe','iniCaj1'],['iniCaj1','iniCaj2'],['iniCaj2','iniValor']].forEach(([a,b])=>$(a).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$(b).focus()}}));
 $('iniValor').addEventListener('keydown',e=>{if(e.key==='Enter'&&iniNum('iniValor')){e.preventDefault();document.querySelector('[data-ib="'+(iniB?1:0)+'"]').focus()}});
@@ -1070,8 +1070,8 @@ $('iniForm').addEventListener('submit',ev=>{ev.preventDefault();
   if(iniB&&!cargo){err.textContent='Falta el cargo de fichas.';err.hidden=false;$('iniCargo').focus();return}
   $('ini').hidden=true;const f=iniOk;iniOk=null;f&&f({valor,bounty:iniB,cargo,fecha,jefe,jefeLeg:jefeL,cajeros,nombre});
 });
-$('iniNo').onclick=()=>{$('ini').hidden=true;iniOk=null};
-$('ini').addEventListener('keydown',e=>{if(e.key==='Escape'){$('ini').hidden=true;iniOk=null}});
+$('iniNo').onclick=()=>{$('ini').hidden=true;iniOk=null;verInicio()};
+$('ini').addEventListener('keydown',e=>{if(e.key==='Escape'){$('ini').hidden=true;iniOk=null;verInicio()}});
 function aplicarDatos(d){S.valor=d.valor;S.bounty=d.bounty;S.cargo=d.cargo;S.fecha=d.fecha;S.jefe=d.jefe;S.jefeLeg=d.jefeLeg;S.cajeros=d.cajeros;S.nombre=d.nombre;S.datosFijos=true;buildInputs();renderEntregas();update()}
 // Pantalla final (torneo cerrado): Nuevo torneo (con legajo del jefe) e Historial (con clave)
 const finDlg=$('finDlg'),cerrarFin=()=>{finDlg.hidden=true};
@@ -1095,7 +1095,7 @@ function empezarTorneo(){pedirDatos('Nuevo torneo',{valor:S.valor,bounty:S.bount
   const tema=S.tema||0;S=VACIO();S.tema=tema;cur.S=S;
   // los demás torneos ya cerrados (están en el historial) se quitan de la pantalla
   T.lista=T.lista.filter(x=>x===cur||!x.S.definitivo);
-  aplicarDatos(d);renderSelector();showSheet('arqueo');toast('Torneo iniciado. Los datos quedan bloqueados.',true)})}
+  aplicarDatos(d);renderSelector();showSheet('arqueo');toast('Torneo iniciado. Los datos quedan bloqueados.',true)},'nuevo')}
 function agregarTorneo(){pedirDatos('Agregar torneo',{valor:S.valor,bounty:S.bounty,cargo:CARGO_DEF,fecha:S.fecha},d=>{
   cur.S=S;const t={id:'t'+Date.now(),S:VACIO()};
   {const usados=T.lista.map(x=>x.S.tema||0);let k=0;while(usados.includes(k)&&k<4)k++;t.S.tema=usados.includes(k)?T.lista.length%5:k}T.lista.push(t);cur=t;T.activo=t.id;S=t.S;
@@ -1154,7 +1154,8 @@ const dot=(id,c)=>{$(id).className='dot'+(c?' '+c:'')};
 // Pantalla de inicio: si no hay torneo iniciado, solo Nuevo torneo (y el Historial con clave)
 var inicioHist=false;
 function sinTorneo(){return !S.datosFijos&&!S.definitivo&&!(v(S.insc)||v(S.antic)||v(S.recomp)||sumB(S.caja,BILLETES)||sumB(S.cierre,BILLETES)||S.entregas.length||FICHAS.some(d=>v(S.fichas[d])))}
-function verInicio(){const st=sinTorneo();$('inicio').hidden=!st||inicioHist;$('histVolver').hidden=!st}
+// mientras se completa Nuevo torneo, de fondo se ve la pantalla de inicio (no el torneo anterior)
+function verInicio(){const st=sinTorneo(),nuevo=!$('ini').hidden&&iniModo==='nuevo';$('inicio').hidden=!(nuevo||(st&&!inicioHist));$('histVolver').hidden=!st}
 $('inicioNuevo').addEventListener('click',()=>empezarTorneo());
 $('inicioHist').addEventListener('click',()=>pedirClave('Ver el historial de cierres.',()=>{inicioHist=true;renderHist();showSheet('historial');window.scrollTo(0,0)}));
 $('histVolver').addEventListener('click',()=>{inicioHist=false;showSheet('arqueo')});
