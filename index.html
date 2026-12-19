@@ -400,6 +400,9 @@ th,.card-head h2,.summary .eyebrow,.top .tab{color:#5A3A2C}
   .wrap{max-width:calc(1034px * var(--z) + 32px)}}
 .ticket{width:72mm;margin:0 auto;padding:3mm 0;font:2.75mm/1.35 "Courier New",Consolas,monospace;color:#000;white-space:pre}
 .ticket .b{font-weight:700}
+/* ticket horizontal (prueba): el texto va girado y a lo largo del rollo, en bloques uno al lado del otro */
+.ticketH{display:flex;align-items:flex-start;font:700 3.6mm/1.25 "Courier New",Consolas,monospace;color:#000;white-space:pre;transform-origin:0 0}
+.ticketH .bloque{flex:none;padding:0 3mm}.ticketH .bloque+.bloque{border-left:1px dashed #000}
 .dlg-imp{align-items:center;background:var(--xl-label);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .dlg-q{margin-right:auto;font-weight:700}
 
@@ -751,7 +754,7 @@ td,.result b,.valor input.cell,.difbox{font-variant-numeric:tabular-nums lining-
     <div class="card-head"><h2 id="dlgTitulo"></h2></div>
     <div class="dlg-doc doc" id="dlgDoc"></div>
     <textarea id="dlgTxt" readonly hidden aria-label="Texto para compartir"></textarea>
-    <div class="dlg-btns dlg-imp" id="dlgImpOpc" hidden><span class="dlg-q">¿Dónde imprimís?</span><button class="btn" type="button" id="dlgVolver">Cancelar</button><button class="btn primary" type="button" id="dlgHoja">Hoja común (A4)</button><button class="btn primary" type="button" id="dlgTicket">Ticket fiscal (80 mm)</button></div>
+    <div class="dlg-btns dlg-imp" id="dlgImpOpc" hidden><span class="dlg-q">¿Dónde imprimís?</span><button class="btn" type="button" id="dlgVolver">Cancelar</button><button class="btn primary" type="button" id="dlgHoja">Hoja común (A4)</button><button class="btn primary" type="button" id="dlgTicket">Ticket fiscal (80 mm)</button><button class="btn" type="button" id="dlgTicketH">Ticket horizontal (prueba)</button></div>
     <div class="dlg-btns" id="dlgBtns"><button class="btn" type="button" id="dlgNo">No, gracias</button><button class="btn" type="button" id="dlgShare">Compartir texto</button><button class="btn" type="button" id="dlgImg">Compartir imagen</button><button class="btn primary" type="button" id="dlgImp">Imprimir</button></div>
 
   </div>
@@ -1444,6 +1447,26 @@ function imprimirTicket(doc){
   const fin=()=>{ps.textContent='';removeEventListener('afterprint',fin)};addEventListener('afterprint',fin);
   window.print();
 }
+// Ticket horizontal (prueba): mismas líneas que el ticket, giradas 90° para que el renglón vaya a lo largo del rollo.
+// Como el ancho del papel (72 mm útiles) da para pocos renglones, el ticket se parte en bloques uno detrás del otro.
+function imprimirTicketH(doc){
+  if(window.self!==window.top){toast('Para imprimir, abrí el archivo HTML en el navegador. Dentro de Claude no se puede.');return}
+  const L=ticketLineas(doc);while(L.length&&!L[L.length-1].t.trim())L.pop();
+  const F=3.6,LH=F*1.25,ALTO=70,POR=Math.floor(ALTO/LH);
+  // se parte en bloques de POR renglones; se prefiere cortar en una línea de guiones (fin de sección)
+  const bloques=[];let i=0;
+  while(i<L.length){let fin=Math.min(i+POR,L.length);
+    if(fin<L.length){for(let k=fin-1;k>fin-Math.ceil(POR*.6)&&k>i;k--)if(/^-+$/.test(L[k].t)){fin=k+1;break}}
+    let b=L.slice(i,fin);while(b.length&&(!b[0].t.trim()||/^-+$/.test(b[0].t)))b.shift();if(b.length)bloques.push(b);i=fin}
+  const colW=TW*0.6*F+6,largo=Math.ceil(bloques.length*colW+10);
+  $('printArea').innerHTML='<div class="ticketH">'+bloques.map(b=>'<div class="bloque">'+b.map(l=>`<div${l.b?' class="b"':''}>${esc(l.t)||'&nbsp;'}</div>`).join('')+'</div>').join('')+'</div>';
+  $('printArea').firstChild.style.transform='translateX(76mm) translateY(5mm) rotate(90deg)';
+  let ps=document.getElementById('pageTicket');
+  if(!ps){ps=document.createElement('style');ps.id='pageTicket';document.head.appendChild(ps)}
+  ps.textContent=`@page{size:80mm ${largo}mm;margin:0}@media print{html,body{width:80mm!important;margin:0!important;padding:0!important}#printArea{max-width:none!important;width:80mm!important;height:${largo}mm!important;padding:0!important;margin:0!important;overflow:hidden}}`;
+  const fin=()=>{ps.textContent='';removeEventListener('afterprint',fin)};addEventListener('afterprint',fin);
+  window.print();
+}
 function imprimir(doc){
   if(window.self!==window.top){toast('Para imprimir, abrí el archivo HTML en el navegador. Dentro de Claude no se puede.');return}
   $('printArea').innerHTML=doc.html;window.print();
@@ -1521,7 +1544,7 @@ function dialogo(doc,pregunta){
   // Imprimir despliega las dos opciones arriba de los botones; compartir sigue siempre a mano
   $('dlgImp').onclick=()=>{const o=$('dlgImpOpc');o.hidden=!o.hidden;if(!o.hidden)$('dlgTicket').focus()};
   $('dlgVolver').onclick=()=>{$('dlgImpOpc').hidden=true;$('dlgImp').focus()};
-  $('dlgHoja').onclick=()=>{$('dlgImpOpc').hidden=true;imprimir(doc)};$('dlgTicket').onclick=()=>{$('dlgImpOpc').hidden=true;imprimirTicket(doc)};
+  $('dlgHoja').onclick=()=>{$('dlgImpOpc').hidden=true;imprimir(doc)};$('dlgTicket').onclick=()=>{$('dlgImpOpc').hidden=true;imprimirTicket(doc)};$('dlgTicketH').onclick=()=>{$('dlgImpOpc').hidden=true;imprimirTicketH(doc)};
   $('dlgShare').onclick=()=>compartir(doc);$('dlgImg').onclick=()=>compartirImagen(doc);
   $('dlg').hidden=false;$('dlgImp').focus();
 }
