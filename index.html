@@ -1019,7 +1019,9 @@ document.querySelectorAll('[data-ib]').forEach(x=>x.addEventListener('click',()=
 function pedirDatos(titulo,base,ok,modo){
   iniOk=ok;iniModo=modo||'';$('iniTit').textContent=titulo;$('iniErr').hidden=true;
   const hoy=new Date(),iso=new Date(hoy-hoy.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-  $('iniNombre').value=base.nombre||'';$('iniFecha').value=base.fecha||iso;$('iniJefe').value=base.jefeLeg||'';verJefe();$('iniCaj').value=base.cajeros||'';
+  $('iniNombre').value=base.nombre||'';$('iniFecha').value=base.fecha||iso;$('iniJefe').value=base.jefeLeg||'';verJefe();
+  // Al corregir, el jefe queda fijo: corrige el legajo logueado (el que inició el torneo)
+  {const fijo=iniModo==='corregir'&&!!JEFES[base.jefeLeg];const j=$('iniJefe');j.readOnly=fijo;j.classList.toggle('fijo',fijo);j.title=fijo?'Legajo logueado. No se cambia al corregir.':'';if(fijo)$('iniJefeNom').textContent='Jefe: '+JEFES[base.jefeLeg]+' · legajo logueado'}$('iniCaj').value=base.cajeros||'';
   $('iniValor').value=v(base.valor)?fmt(v(base.valor)):'';$('iniCargo').value=v(base.cargo)?fmt(v(base.cargo)):'';
   iniBounty(base.bounty!==false);$('ini').hidden=false;setTimeout(()=>{$('iniNombre').focus()});
 }
@@ -1096,7 +1098,7 @@ $('btnAnularT').addEventListener('click',()=>{
 });
 $('btnDatos').addEventListener('click',()=>{
   if(S.definitivo){toast('El torneo tiene cierre definitivo. Anulalo primero para corregir datos.');return}
-  pedirDatos('Corregir datos del torneo',S,d=>{aplicarDatos(d);toast('Datos del torneo corregidos.',true)})});
+  pedirDatos('Corregir datos del torneo',S,d=>{aplicarDatos(d);toast('Datos del torneo corregidos por '+d.jefe+'.',true)},'corregir')});
 
 // Nuevo arqueo con confirmación en la página
 const resetBtn=$('btnReset');
@@ -1631,7 +1633,7 @@ function aplicarBloqueos(){
     const on=(defF&&(esFicha||esApartado))||(def&&!esFicha);
     i.readOnly=on;i.classList.toggle('bloq',on);i.title=on?'Cierre definitivo hecho. Para cambiar, anulalo con clave.':''});
   // Inscripción y cargo quedan fijos desde que se inicia el torneo
-  if(S.datosFijos)['valor','cargo'].forEach(id=>{const i=$(id);if(!i)return;i.readOnly=true;i.classList.add('fijo');i.title='Dato fijo del torneo. Se corrige desde el menú ☰ con clave.'});
+  if(S.datosFijos)['valor','cargo'].forEach(id=>{const i=$(id);if(!i)return;i.readOnly=true;i.classList.add('fijo');i.title='Dato fijo del torneo. Se corrige desde el menú ☰ › Corregir datos del torneo.'});
   const add=$('btnAdd');if(add&&def)add.disabled=true;
   document.querySelector('.wrap').classList.toggle('es-definitivo',def);
 }
@@ -1817,7 +1819,7 @@ document.querySelectorAll('.tab[data-sheet]').forEach(t=>t.addEventListener('cli
   const abrir=v=>{panel.hidden=!v;btn.setAttribute('aria-expanded',v)};
   btn.addEventListener('click',e=>{e.stopPropagation();abrir(panel.hidden)});
   // El menú se abre sin clave; cada opción la pide antes de ejecutarse
-  const CON_CLAVE=['btnCerrar','btnLockAntic','btnLockInsc','btnDatos','tab-historial','btnAjuste','btnInstalar'];
+  const CON_CLAVE=['btnCerrar','btnLockAntic','btnLockInsc','tab-historial','btnAjuste','btnInstalar'];
   let pase=false;
   panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||pase||!CON_CLAVE.includes(b.id))return;
     e.preventDefault();e.stopImmediatePropagation();
