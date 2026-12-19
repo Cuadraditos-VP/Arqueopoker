@@ -170,6 +170,7 @@ input.cell.shake{animation:shake .25s 2;border-color:var(--chip)}
 .difbox.ok{background:linear-gradient(180deg,#E8F5EE,#D3ECDF);border-color:#86C2A0;color:#1F6B47;justify-content:flex-start;text-align:left}
 .difbox .pulgar{width:110px;height:110px;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
 .ini-t{text-align:left!important;font-size:18px!important}
+.ini-f>.ini-jefe{font-weight:700;font-size:15px;min-height:1.2em;color:#2F7D5B}.ini-f>.ini-jefe.mal{color:#B3261E}
 .ini-box{max-height:92vh;overflow:auto}
 .info-torneo{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 18px;color:#E8F3EC;font-size:18px;margin-top:4px}
 .info-torneo b{color:#fff;font-weight:700}
@@ -764,7 +765,7 @@ td,.result b,.valor input.cell,.difbox{font-variant-numeric:tabular-nums lining-
     <h2 id="iniTit">Nuevo torneo</h2>
     <label class="ini-f"><span>Nombre del torneo</span><input class="cell ini-in ini-t" id="iniNombre" type="text" autocapitalize="sentences" placeholder="Ej.: 18 hs, Satélite, Deepstack"></label>
     <label class="ini-f"><span>Fecha del torneo</span><input class="cell ini-in ini-t" id="iniFecha" type="date"></label>
-    <label class="ini-f"><span>Jefe a cargo</span><input class="cell ini-in ini-t" id="iniJefe" type="text" autocapitalize="words" placeholder="Nombre y apellido"></label>
+    <label class="ini-f"><span>Legajo del jefe a cargo</span><input class="cell ini-in ini-t" id="iniJefe" type="text" inputmode="numeric" maxlength="6" placeholder="Ej.: 60301"><span class="ini-jefe" id="iniJefeNom" aria-live="polite"></span></label>
     <label class="ini-f"><span>Cajeros</span><input class="cell ini-in ini-t" id="iniCaj" type="text" autocapitalize="words" placeholder="Separados por coma"></label>
     <label class="ini-f"><span>Valor de la inscripción</span><input class="cell ini-in" id="iniValor" inputmode="numeric"></label>
     <div class="ini-f"><span>Tipo de torneo</span><div class="ini-b" role="radiogroup"><button class="btn" type="button" data-ib="1" role="radio">Con bounty</button><button class="btn" type="button" data-ib="0" role="radio">Sin bounty</button></div></div>
@@ -1002,6 +1003,13 @@ $('btnAdd').addEventListener('click',()=>{
 });
 
 // ===== Datos del torneo: inscripción, bounty y cargo (se piden al empezar y quedan fijos) =====
+// Jefes habilitados: con el legajo se designa el jefe a cargo (no hace falta clave)
+const JEFES={60198:'PAZ, C',60219:'PAZ, L',60228:'ALVAREZ',60238:'BORLANDELLI',60243:'CAPECHE',60254:'DE CARLO',60262:'FILLON',60280:'LANCELLOTTI',60287:'MELE',60296:'MORALES',60299:'MURATORI',
+  60301:'NEMARIC',60423:'RIVAS',60457:'ESPINOZA',60502:'PIÑERO',60613:'CANTERO',60616:'KYRIACO',60636:'CASANOVA',60668:'ANTELO',60713:'RAMOS',60718:'SOSNICKI',60823:'PEREYRA'};
+const jefeLeg=()=>$('iniJefe').value.replace(/\D/g,'');
+function verJefe(){const l=jefeLeg(),n=JEFES[l],el=$('iniJefeNom');
+  el.className='ini-jefe'+(l&&!n&&l.length>=5?' mal':'');el.textContent=n?'Jefe: '+n:(l.length>=5?'Legajo no habilitado':'');return n}
+$('iniJefe').addEventListener('input',()=>{$('iniJefe').value=jefeLeg();verJefe();$('iniErr').hidden=true});
 let iniOk=null,iniB=true,iniModo='';
 const iniMoney=inp=>inp.addEventListener('input',()=>{const n=Number(inp.value.replace(/\D/g,''))||0;inp.value=n?fmt(n):''});
 iniMoney($('iniValor'));iniMoney($('iniCargo'));
@@ -1011,7 +1019,7 @@ document.querySelectorAll('[data-ib]').forEach(x=>x.addEventListener('click',()=
 function pedirDatos(titulo,base,ok,modo){
   iniOk=ok;iniModo=modo||'';$('iniTit').textContent=titulo;$('iniErr').hidden=true;
   const hoy=new Date(),iso=new Date(hoy-hoy.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-  $('iniNombre').value=base.nombre||'';$('iniFecha').value=base.fecha||iso;$('iniJefe').value=base.jefe||'';$('iniCaj').value=base.cajeros||'';
+  $('iniNombre').value=base.nombre||'';$('iniFecha').value=base.fecha||iso;$('iniJefe').value=base.jefeLeg||'';verJefe();$('iniCaj').value=base.cajeros||'';
   $('iniValor').value=v(base.valor)?fmt(v(base.valor)):'';$('iniCargo').value=v(base.cargo)?fmt(v(base.cargo)):'';
   iniBounty(base.bounty!==false);$('ini').hidden=false;setTimeout(()=>{$('iniNombre').focus()});
 }
@@ -1019,18 +1027,18 @@ function pedirDatos(titulo,base,ok,modo){
 $('iniValor').addEventListener('keydown',e=>{if(e.key==='Enter'&&iniNum('iniValor')){e.preventDefault();document.querySelector('[data-ib="'+(iniB?1:0)+'"]').focus()}});
 $('iniForm').addEventListener('submit',ev=>{ev.preventDefault();
   const valor=iniNum('iniValor'),cargo=iniB?iniNum('iniCargo'):0,err=$('iniErr');
-  const nombre=$('iniNombre').value.trim()||('Torneo '+(T.lista.length+(iniModo==='agregar'?1:0))),fecha=$('iniFecha').value,jefe=$('iniJefe').value.trim(),cajeros=$('iniCaj').value.split(/[,;]+/).map(x=>x.trim()).filter(Boolean).join(', ');
+  const nombre=$('iniNombre').value.trim()||('Torneo '+(T.lista.length+(iniModo==='agregar'?1:0))),fecha=$('iniFecha').value,jefeL=jefeLeg(),jefe=JEFES[jefeL]?JEFES[jefeL]+' (Leg. '+jefeL+')':'',cajeros=$('iniCaj').value.split(/[,;]+/).map(x=>x.trim()).filter(Boolean).join(', ');
   if(!fecha){err.textContent='Falta la fecha del torneo.';err.hidden=false;$('iniFecha').focus();return}
-  if(!jefe){err.textContent='Falta el jefe a cargo.';err.hidden=false;$('iniJefe').focus();return}
+  if(!jefe){err.textContent=jefeL?'El legajo '+jefeL+' no está habilitado como jefe.':'Falta el legajo del jefe a cargo.';err.hidden=false;$('iniJefe').focus();return}
   if(!cajeros){err.textContent='Faltan los cajeros.';err.hidden=false;$('iniCaj').focus();return}
   if(!valor){err.textContent='Falta el valor de la inscripción.';err.hidden=false;$('iniValor').focus();return}
   if(iniB&&!cargo){err.textContent='Falta el cargo de fichas.';err.hidden=false;$('iniCargo').focus();return}
-  $('ini').hidden=true;const f=iniOk;iniOk=null;f&&f({valor,bounty:iniB,cargo,fecha,jefe,cajeros,nombre});
+  $('ini').hidden=true;const f=iniOk;iniOk=null;f&&f({valor,bounty:iniB,cargo,fecha,jefe,jefeLeg:jefeL,cajeros,nombre});
 });
 $('iniNo').onclick=()=>{$('ini').hidden=true;iniOk=null};
 $('ini').addEventListener('keydown',e=>{if(e.key==='Escape'){$('ini').hidden=true;iniOk=null}});
-function aplicarDatos(d){S.valor=d.valor;S.bounty=d.bounty;S.cargo=d.cargo;S.fecha=d.fecha;S.jefe=d.jefe;S.cajeros=d.cajeros;S.nombre=d.nombre;S.datosFijos=true;buildInputs();renderEntregas();update()}
-// Pantalla final (torneo cerrado): Nuevo torneo e Historial, solo con clave
+function aplicarDatos(d){S.valor=d.valor;S.bounty=d.bounty;S.cargo=d.cargo;S.fecha=d.fecha;S.jefe=d.jefe;S.jefeLeg=d.jefeLeg;S.cajeros=d.cajeros;S.nombre=d.nombre;S.datosFijos=true;buildInputs();renderEntregas();update()}
+// Pantalla final (torneo cerrado): Nuevo torneo (con legajo del jefe) e Historial (con clave)
 const finDlg=$('finDlg'),cerrarFin=()=>{finDlg.hidden=true};
 function mostrarFin(){if(!S.definitivo)return;
   const otros=T.lista.filter(x=>x!==cur&&!x.S.definitivo);
@@ -1042,17 +1050,17 @@ $('finX').addEventListener('click',cerrarFin);
 finDlg.addEventListener('keydown',e=>{if(e.key==='Escape')cerrarFin()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!finDlg.hidden&&$('pin').hidden)cerrarFin()});
 finDlg.addEventListener('click',e=>{if(e.target===finDlg)cerrarFin()});
-$('finNuevo').addEventListener('click',()=>{cerrarFin();pedirClave('Empezar un torneo nuevo.',()=>empezarTorneo())});
+$('finNuevo').addEventListener('click',()=>{cerrarFin();empezarTorneo()});
 $('finHist').addEventListener('click',()=>{cerrarFin();pedirClave('Ver el historial de cierres.',()=>{renderHist();showSheet('historial');window.scrollTo(0,0)})});
 // Al cerrar el comprobante del cierre definitivo, aparece la ventana final
 let finPend=false;
 new MutationObserver(()=>{if(finPend&&$('dlg').hidden){finPend=false;setTimeout(mostrarFin,150)}}).observe($('dlg'),{attributes:true,attributeFilter:['hidden']});
-function empezarTorneo(){pedirDatos('Nuevo torneo',{valor:S.valor,bounty:S.bounty,cargo:S.cargo,jefe:S.jefe},d=>{
+function empezarTorneo(){pedirDatos('Nuevo torneo',{valor:S.valor,bounty:S.bounty,cargo:S.cargo},d=>{
   const tema=S.tema||0;S=VACIO();S.tema=tema;cur.S=S;
   // los demás torneos ya cerrados (están en el historial) se quitan de la pantalla
   T.lista=T.lista.filter(x=>x===cur||!x.S.definitivo);
   aplicarDatos(d);renderSelector();showSheet('arqueo');toast('Torneo iniciado. Los datos quedan bloqueados.',true)})}
-function agregarTorneo(){pedirDatos('Agregar torneo',{valor:S.valor,bounty:S.bounty,cargo:S.cargo,jefe:S.jefe,fecha:S.fecha},d=>{
+function agregarTorneo(){pedirDatos('Agregar torneo',{valor:S.valor,bounty:S.bounty,cargo:S.cargo,fecha:S.fecha},d=>{
   cur.S=S;const t={id:'t'+Date.now(),S:VACIO()};
   {const usados=T.lista.map(x=>x.S.tema||0);let k=0;while(usados.includes(k)&&k<4)k++;t.S.tema=usados.includes(k)?T.lista.length%5:k}T.lista.push(t);cur=t;T.activo=t.id;S=t.S;
   aplicarDatos(d);renderSelector();showSheet('arqueo');toast('Torneo "'+d.nombre+'" agregado. Cambiá de torneo con los botones de arriba.',true)},'agregar')}
@@ -1809,7 +1817,7 @@ document.querySelectorAll('.tab[data-sheet]').forEach(t=>t.addEventListener('cli
   const abrir=v=>{panel.hidden=!v;btn.setAttribute('aria-expanded',v)};
   btn.addEventListener('click',e=>{e.stopPropagation();abrir(panel.hidden)});
   // El menú se abre sin clave; cada opción la pide antes de ejecutarse
-  const CON_CLAVE=['btnCerrar','btnLockAntic','btnLockInsc','btnDatos','btnAgregar','tab-historial','btnReset','btnAjuste','btnInstalar'];
+  const CON_CLAVE=['btnCerrar','btnLockAntic','btnLockInsc','btnDatos','tab-historial','btnAjuste','btnInstalar'];
   let pase=false;
   panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||pase||!CON_CLAVE.includes(b.id))return;
     e.preventDefault();e.stopImmediatePropagation();
