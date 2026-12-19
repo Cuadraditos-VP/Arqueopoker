@@ -172,6 +172,7 @@ input.cell.shake{animation:shake .25s 2;border-color:var(--chip)}
 .difbox .pulgar{width:110px;height:110px;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
 .ini-t{text-align:left!important;font-size:18px!important}
 .inicio{position:fixed;inset:0;z-index:20;background:#E7E3DC;display:flex;align-items:center;justify-content:center;padding:24px}
+.inicio.vacio .inicio-box{display:none}
 .inicio-box{background:#24543F;color:#fff;border-radius:14px;padding:36px 28px 26px;width:min(420px,100%);display:grid;gap:22px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .inicio-box h1{font-size:26px;letter-spacing:.08em;text-transform:uppercase;color:#fff}
 .inicio-nuevo{font:700 22px Calibri,Carlito,"Segoe UI",system-ui,sans-serif;background:#fff;color:#24543F;border:0;border-radius:10px;padding:18px 16px;cursor:pointer;min-height:64px}
@@ -1163,7 +1164,10 @@ const dot=(id,c)=>{$(id).className='dot'+(c?' '+c:'')};
 var inicioHist=false;
 function sinTorneo(){return !S.datosFijos&&!S.definitivo&&!(v(S.insc)||v(S.antic)||v(S.recomp)||sumB(S.caja,BILLETES)||sumB(S.cierre,BILLETES)||S.entregas.length||FICHAS.some(d=>v(S.fichas[d])))}
 // mientras se completa Nuevo torneo, de fondo se ve la pantalla de inicio (no el torneo anterior)
-function verInicio(){const st=sinTorneo(),nuevo=!$('ini').hidden&&iniModo==='nuevo';$('inicio').hidden=!(nuevo||(st&&!inicioHist));$('histVolver').hidden=!st}
+// y lo mismo con la ventana de torneo cerrado: el torneo anterior no se ve detrás (con × se vuelve a él)
+function verInicio(){const st=sinTorneo(),nuevo=!$('ini').hidden&&iniModo==='nuevo',fin=!$('finDlg').hidden;
+  $('inicio').hidden=!(nuevo||fin||(st&&!inicioHist));$('inicio').classList.toggle('vacio',nuevo||fin);$('histVolver').hidden=!st}
+new MutationObserver(()=>verInicio()).observe($('finDlg'),{attributes:true,attributeFilter:['hidden']});
 $('inicioNuevo').addEventListener('click',()=>empezarTorneo());
 $('inicioHist').addEventListener('click',()=>pedirClave('Ver el historial de cierres.',()=>{inicioHist=true;renderHist();showSheet('historial');window.scrollTo(0,0)}));
 $('histVolver').addEventListener('click',()=>{inicioHist=false;showSheet('arqueo')});
