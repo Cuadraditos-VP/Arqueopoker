@@ -768,7 +768,7 @@ td,.result b,.valor input.cell,.difbox{font-variant-numeric:tabular-nums lining-
     <div class="dlg-doc doc" id="dlgDoc"></div>
     <textarea id="dlgTxt" readonly hidden aria-label="Texto para compartir"></textarea>
     <div class="dlg-btns dlg-imp" id="dlgImpOpc" hidden><span class="dlg-q">¿Dónde imprimís?</span><button class="btn" type="button" id="dlgVolver">Cancelar</button><button class="btn primary" type="button" id="dlgHoja">Hoja común (A4)</button><button class="btn primary" type="button" id="dlgTicket">Ticket fiscal (80 mm)</button><button class="btn" type="button" id="dlgTicketV" hidden>Ticket vertical (reserva)</button></div>
-    <div class="dlg-btns" id="dlgBtns"><button class="btn" type="button" id="dlgNo">No, gracias</button><button class="btn" type="button" id="dlgShare">Compartir texto</button><button class="btn" type="button" id="dlgImg">Compartir imagen</button><button class="btn primary" type="button" id="dlgImp">Imprimir</button></div>
+    <div class="dlg-btns" id="dlgBtns"><button class="btn" type="button" id="dlgNo">No, gracias</button><button class="btn" type="button" id="dlgShare">Compartir texto</button><button class="btn" type="button" id="dlgImg">Compartir imagen</button><button class="btn" type="button" id="dlgRapido" hidden>Imprimir rápido (80 mm)</button><button class="btn primary" type="button" id="dlgImp">Imprimir</button></div>
 
   </div>
 </div>
@@ -1562,6 +1562,8 @@ function dialogo(doc,pregunta){
   $('dlgVolver').onclick=()=>{$('dlgImpOpc').hidden=true;$('dlgImp').focus()};
   $('dlgHoja').onclick=()=>{$('dlgImpOpc').hidden=true;imprimir(doc)};$('dlgTicket').onclick=()=>{$('dlgImpOpc').hidden=true;imprimirTicket(doc)};$('dlgTicketV').hidden=!(doc.card&&doc.card.tipo==='poker');$('dlgTicketV').onclick=()=>{$('dlgImpOpc').hidden=true;imprimirTicket(doc,true)};
   $('dlgShare').onclick=()=>compartir(doc);$('dlgImg').onclick=()=>compartirImagen(doc);
+  // Imprimir rápido: cierre de poker directo al ticket de 80 mm, sin elegir formato
+  $('dlgRapido').hidden=!(doc.card&&doc.card.tipo==='poker');$('dlgRapido').onclick=()=>{$('dlgImpOpc').hidden=true;imprimirTicket(doc)};
   $('dlg').hidden=false;$('dlgImp').focus();
 }
 $('dlgNo').onclick=()=>{$('dlg').hidden=true};
