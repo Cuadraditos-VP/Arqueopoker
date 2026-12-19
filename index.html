@@ -767,7 +767,7 @@ td,.result b,.valor input.cell,.difbox{font-variant-numeric:tabular-nums lining-
     <div class="card-head"><h2 id="dlgTitulo"></h2></div>
     <div class="dlg-doc doc" id="dlgDoc"></div>
     <textarea id="dlgTxt" readonly hidden aria-label="Texto para compartir"></textarea>
-    <div class="dlg-btns dlg-imp" id="dlgImpOpc" hidden><span class="dlg-q">¿Dónde imprimís?</span><button class="btn" type="button" id="dlgVolver">Cancelar</button><button class="btn primary" type="button" id="dlgHoja">Hoja común (A4)</button><button class="btn primary" type="button" id="dlgTicket">Ticket fiscal (80 mm)</button></div>
+    <div class="dlg-btns dlg-imp" id="dlgImpOpc" hidden><span class="dlg-q">¿Dónde imprimís?</span><button class="btn" type="button" id="dlgVolver">Cancelar</button><button class="btn primary" type="button" id="dlgHoja">Hoja común (A4)</button><button class="btn primary" type="button" id="dlgTicket">Ticket fiscal (80 mm)</button><button class="btn" type="button" id="dlgTicketV" hidden>Ticket vertical (reserva)</button></div>
     <div class="dlg-btns" id="dlgBtns"><button class="btn" type="button" id="dlgNo">No, gracias</button><button class="btn" type="button" id="dlgShare">Compartir texto</button><button class="btn" type="button" id="dlgImg">Compartir imagen</button><button class="btn primary" type="button" id="dlgImp">Imprimir</button></div>
 
   </div>
@@ -1470,9 +1470,9 @@ function imprimirTicketPoker(doc){
   const fin=()=>{ps.textContent='';removeEventListener('afterprint',fin)};addEventListener('afterprint',fin);
   window.print();
 }
-function imprimirTicket(doc){
+function imprimirTicket(doc,vertical){
   if(window.self!==window.top){toast('Para imprimir, abrí el archivo HTML en el navegador. Dentro de Claude no se puede.');return}
-  if(doc.card&&doc.card.tipo==='poker')return imprimirTicketPoker(doc);
+  if(!vertical&&doc.card&&doc.card.tipo==='poker')return imprimirTicketPoker(doc);
   const L=ticketLineas(doc);
   $('printArea').innerHTML='<div class="ticket">'+L.map(l=>`<div${l.b?' class="b"':''}>${esc(l.t)||'&nbsp;'}</div>`).join('')+'</div>';
   let ps=document.getElementById('pageTicket');
@@ -1560,7 +1560,7 @@ function dialogo(doc,pregunta){
   // Imprimir despliega las dos opciones arriba de los botones; compartir sigue siempre a mano
   $('dlgImp').onclick=()=>{const o=$('dlgImpOpc');o.hidden=!o.hidden;if(!o.hidden)$('dlgTicket').focus()};
   $('dlgVolver').onclick=()=>{$('dlgImpOpc').hidden=true;$('dlgImp').focus()};
-  $('dlgHoja').onclick=()=>{$('dlgImpOpc').hidden=true;imprimir(doc)};$('dlgTicket').onclick=()=>{$('dlgImpOpc').hidden=true;imprimirTicket(doc)};
+  $('dlgHoja').onclick=()=>{$('dlgImpOpc').hidden=true;imprimir(doc)};$('dlgTicket').onclick=()=>{$('dlgImpOpc').hidden=true;imprimirTicket(doc)};$('dlgTicketV').hidden=!(doc.card&&doc.card.tipo==='poker');$('dlgTicketV').onclick=()=>{$('dlgImpOpc').hidden=true;imprimirTicket(doc,true)};
   $('dlgShare').onclick=()=>compartir(doc);$('dlgImg').onclick=()=>compartirImagen(doc);
   $('dlg').hidden=false;$('dlgImp').focus();
 }
