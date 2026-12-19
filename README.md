@@ -27,6 +27,7 @@ Una vez instalada funciona sin internet. Cuando subas una versión nueva a GitHu
 - **Cerrar arqueo:** guarda la noche en el **Historial** y ofrece imprimir o compartir.
 - **Historial:** ver o reimprimir cierres anteriores, **Exportar a Excel** (.csv) y **Descargar / Restaurar copia de seguridad**.
 - **Nuevo arqueo:** empieza una noche nueva. Mantiene el valor de inscripción y el cargo de fichas.
+- **Nuevo torneo:** no pide clave; se ingresa el **legajo del jefe** a cargo y la app muestra su nombre. Solo se aceptan los legajos de la lista de jefes (Grupo 1 y Grupo 2).
 - **Clave** para *Ajustar tamaños*, *Anular* entregas y *Borrar* cierres del historial: 1318.
 
 ## Importante
