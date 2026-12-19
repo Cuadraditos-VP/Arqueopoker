@@ -1019,7 +1019,7 @@ function registrar(e){
   S.entregas=[...S.entregas.filter(x=>x.id!==e.id),e];
   refreshCaja();renderEntregas();update();
   toast(`Adelanto ${numero(e)} registrado: ${fmt(total)}. Se descontó del conteo de caja.`,true);
-  dialogo(docEntrega(e),`Adelanto ${numero(e)} registrado · ¿Desea imprimirlo?`);
+  dialogo(docEntrega(e),`Adelanto ${numero(e)} registrado · ¿Desea imprimirlo?`,true);
 }
 // Borrar el conteo de caja: un toque lo arma, el segundo (dentro de 3 s) borra
 {let armT=null;const bb=$('btnBorrarCaja');
@@ -1574,14 +1574,14 @@ async function compartir(doc){
   try{await navigator.clipboard.writeText(doc.text);toast('Copiado. Pegalo en WhatsApp, mail o donde quieras.',true)}
   catch(e){const t=$('dlgTxt');t.hidden=false;t.value=doc.text;t.focus();t.select();toast('Seleccioná el texto y copialo con Ctrl+C.')}
 }
-function dialogo(doc,pregunta){
+function dialogo(doc,pregunta,conTexto){ // conTexto: muestra "Compartir texto" (solo adelantos; en los cierres no va)
   $('dlgTitulo').textContent=pregunta;$('dlgDoc').innerHTML=doc.html;$('dlgTxt').hidden=true;
   $('dlgBtns').hidden=false;$('dlgImpOpc').hidden=true;
   // Imprimir despliega las dos opciones arriba de los botones; compartir sigue siempre a mano
   $('dlgImp').onclick=()=>{const o=$('dlgImpOpc');o.hidden=!o.hidden;if(!o.hidden)$('dlgTicket').focus()};
   $('dlgVolver').onclick=()=>{$('dlgImpOpc').hidden=true;$('dlgImp').focus()};
   $('dlgHoja').onclick=()=>{$('dlgImpOpc').hidden=true;imprimir(doc)};$('dlgTicket').onclick=()=>{$('dlgImpOpc').hidden=true;imprimirTicket(doc)};$('dlgTicketV').hidden=!(doc.card&&doc.card.tipo==='poker');$('dlgTicketV').onclick=()=>{$('dlgImpOpc').hidden=true;imprimirTicket(doc,true)};
-  $('dlgShare').onclick=()=>compartir(doc);$('dlgImg').onclick=()=>compartirImagen(doc);
+  $('dlgShare').hidden=!conTexto;$('dlgShare').onclick=()=>compartir(doc);$('dlgImg').onclick=()=>compartirImagen(doc);
   // Imprimir rápido: cierre de poker directo al ticket de 80 mm, sin elegir formato
   $('dlgRapido').hidden=!(doc.card&&doc.card.tipo==='poker');$('dlgRapido').onclick=()=>{$('dlgImpOpc').hidden=true;imprimirTicket(doc)};
   $('dlg').hidden=false;$('dlgImp').focus();
