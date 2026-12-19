@@ -400,6 +400,21 @@ th,.card-head h2,.summary .eyebrow,.top .tab{color:#5A3A2C}
   .wrap{max-width:calc(1034px * var(--z) + 32px)}}
 .ticket{width:72mm;margin:0 auto;padding:3mm 0;font:2.75mm/1.35 "Courier New",Consolas,monospace;color:#000;white-space:pre}
 .ticket .b{font-weight:700}
+/* ticket horizontal del cierre de poker: girado 90° a lo largo del rollo, en 3 columnas */
+.tkh{display:flex;align-items:stretch;gap:7mm;width:max-content;height:70mm;padding:1mm 0;color:#000;font:600 3.3mm/1.3 Calibri,Carlito,Arial,sans-serif;transform-origin:0 0}
+.tkh .c1{width:68mm;display:flex;flex-direction:column;gap:1.2mm}
+.tkh .c1 .t1{font-size:4.6mm;font-weight:800;line-height:1.15}
+.tkh .c1 .t2{font-size:4mm;font-weight:800;line-height:1.15}
+.tkh .c1 .sub{font-size:3.2mm}
+.tkh .c1 .tkv{display:flex;justify-content:space-between;border-bottom:1px solid #000;padding:.6mm 0}
+.tkh .c1 .tkv.tot{font-weight:800;border-bottom:0}
+.tkh table{border-collapse:collapse;font-size:3.6mm;align-self:flex-start}
+.tkh th,.tkh td{border:1px solid #000;padding:1mm 2mm;text-align:right;white-space:nowrap}
+.tkh th{font-size:2.9mm;font-weight:800;text-transform:uppercase}
+.tkh th:first-child,.tkh td:first-child{text-align:left}
+.tkh tr.tot td{font-weight:800;border-top:2px solid #000}
+.tkh .c3{width:52mm;display:flex;flex-direction:column;justify-content:space-around}
+.tkh .firma{border-top:1px solid #000;text-align:center;padding-top:1mm;font-size:3.4mm}
 .dlg-imp{align-items:center;background:var(--xl-label);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .dlg-q{margin-right:auto;font-weight:700}
 
@@ -1430,8 +1445,31 @@ function ticketLineas(doc){
   L.push({t:''},{t:''},{t:''});
   return L;
 }
+// Cierre de poker en 80 mm: horizontal, en 3 columnas (datos · billetes · firmas)
+function htmlTicketPoker(card){
+  const t=card.tablas[0],nz=x=>/[1-9]/.test(x);
+  const filas=t.rows.filter(r=>nz(r[1])||nz(r[2])||nz(r[3]));
+  return `<div class="tkh"><div class="c1"><div class="t1">Torneo de Poker</div><div class="t2">${esc(card.titulo)}</div><div class="sub">${esc(card.sub)}</div>
+    ${(card.cuentas||[]).map(([a,b],i,arr)=>`<div class="tkv${i===arr.length-1?' tot':''}"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('')}</div>
+    <table><thead><tr>${t.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${filas.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}
+    <tr class="tot">${t.total.map(x=>`<td>${esc(x)}</td>`).join('')}</tr></tbody></table>
+    <div class="c3"><div class="firma">Entregó</div><div class="firma">Recibió</div></div></div>`;
+}
+function imprimirTicketPoker(doc){
+  $('printArea').innerHTML=htmlTicketPoker(doc.card);
+  // se mide el ancho real del contenido para saber cuánto papel usar
+  const m=document.createElement('div');m.style.cssText='position:absolute;left:-10000px;top:0';m.innerHTML=htmlTicketPoker(doc.card);document.body.appendChild(m);
+  const mm=96/25.4,largo=Math.ceil(m.firstChild.getBoundingClientRect().width/mm+10);m.remove();
+  $('printArea').firstChild.style.transform='translateX(76mm) translateY(5mm) rotate(90deg)';
+  let ps=document.getElementById('pageTicket');
+  if(!ps){ps=document.createElement('style');ps.id='pageTicket';document.head.appendChild(ps)}
+  ps.textContent=`@page{size:80mm ${largo}mm;margin:0}@media print{html,body{width:80mm!important;margin:0!important;padding:0!important}#printArea{max-width:none!important;width:80mm!important;height:${largo}mm!important;padding:0!important;margin:0!important;overflow:hidden}}`;
+  const fin=()=>{ps.textContent='';removeEventListener('afterprint',fin)};addEventListener('afterprint',fin);
+  window.print();
+}
 function imprimirTicket(doc){
   if(window.self!==window.top){toast('Para imprimir, abrí el archivo HTML en el navegador. Dentro de Claude no se puede.');return}
+  if(doc.card&&doc.card.tipo==='poker')return imprimirTicketPoker(doc);
   const L=ticketLineas(doc);
   $('printArea').innerHTML='<div class="ticket">'+L.map(l=>`<div${l.b?' class="b"':''}>${esc(l.t)||'&nbsp;'}</div>`).join('')+'</div>';
   let ps=document.getElementById('pageTicket');
