@@ -141,6 +141,7 @@ input.cell.shake{animation:shake .25s 2;border-color:var(--chip)}
 .fin-box h2{font-size:30px;color:#1F4D3A;text-transform:uppercase;letter-spacing:.04em;margin:0}
 .fin-x{position:absolute;top:8px;right:10px;width:38px;height:38px;border:0;background:transparent;font-size:30px;line-height:1;color:#6B6459;cursor:pointer;border-radius:8px}
 .fin-x:hover{background:rgba(0,0,0,.07);color:#222}
+.fin-anular{background:none;border:0;color:#B3261E;font:600 15px Calibri,Carlito,"Segoe UI",system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:6px;margin-top:4px;justify-self:center}
 .fin-btns{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 .fin-btn{min-width:200px;padding:18px 24px!important;font-size:22px!important;font-weight:700!important;border-radius:12px!important;background:#2F7D5B!important;color:#fff!important;border:0!important;box-shadow:0 4px 12px rgba(0,0,0,.15)!important;cursor:pointer}
 #finHist{background:#9A6A1C!important}
@@ -781,6 +782,7 @@ td,.result b,.valor input.cell,.difbox{font-variant-numeric:tabular-nums lining-
       <button class="btn fin-btn" type="button" id="finNuevo">Nuevo torneo</button>
       <button class="btn fin-btn" type="button" id="finHist">Historial</button>
     </div>
+    <button class="fin-anular" type="button" id="finAnular">Anular cierre</button>
     <div class="fin-otros" id="finOtros">
     </div>
   </div>
@@ -1095,6 +1097,10 @@ function mostrarFin(){if(!S.definitivo)return;
 function chequearFin(){if(S.definitivo&&$('finDlg').hidden&&$('ini').hidden&&$('pin').hidden&&$('dlg').hidden&&$('sheet-historial').hidden)mostrarFin()}
 ['ini','pin','dlg'].forEach(id=>new MutationObserver(chequearFin).observe($(id),{attributes:true,attributeFilter:['hidden']}));
 $('finNuevo').addEventListener('click',()=>{cerrarFin();empezarTorneo()});
+// Anular el cierre definitivo (con clave): el torneo vuelve a quedar abierto en la hoja Cierre total
+$('finAnular').addEventListener('click',()=>{cerrarFin();pedirClave('Anular el cierre definitivo de «'+nombreT(S)+'». El torneo vuelve a quedar abierto.',()=>{
+  S.definitivo=null;quitarCierreTipo('poker');S.definitivoFichas=null;quitarCierreTipo('fichas');
+  update();renderEntregas();showSheet('cierre');window.scrollTo(0,0);toast('Cierre definitivo anulado. El torneo quedó abierto.',true)})});
 $('finHist').addEventListener('click',()=>{cerrarFin();pedirClave('Ver el historial de cierres.',()=>{renderHist();showSheet('historial');window.scrollTo(0,0)})});
 // Al cerrar el comprobante del cierre definitivo, aparece la ventana final
 let finPend=false;
