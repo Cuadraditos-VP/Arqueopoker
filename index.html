@@ -1381,7 +1381,6 @@ function docCierre(meta){
   const hay=sumB(S.caja,BILLETES),debe=E.entradas+vendidas-A.total,dif=hay-debe;
   const html=`<h1>Torneo de Poker · Cierre</h1><p class="sub">${S.nombre?esc(S.nombre)+' · ':''}${esc(F)} · ${esc(Hh)} hs · ${bo?'Con bounty':'Sin bounty'} · Inscripción ${fmt(E.valor)}</p>
     <h2>Entradas</h2>${E.html}
-    ${bo?kv('Fichas vendidas',fmt(vendidas)):''}
     <h2>Adelantos</h2>${A.html}
     <h2>Resultado</h2><table><tbody>
       <tr><td>Debe haber en caja</td><td>${fmt(debe)}</td></tr>
@@ -1390,7 +1389,7 @@ function docCierre(meta){
     <h2>Entrega actual</h2>${tablaBilletes(act)}
     ${bo?`<h2>Cierre de fichas (aparte)</h2>${tablaBilletes(S.cierre)}`:''}${firmas}`;
   const text=`Torneo de Poker · Cierre\n${F} · ${Hh} hs · ${bo?'Con bounty':'Sin bounty'}\n\n`+
-    `Vendido hoy: ${fmt(E.entradas)} (${miles(E.n)} entradas)\n`+(bo?`Fichas vendidas: ${fmt(vendidas)}\n`:'')+
+    `Vendido hoy: ${fmt(E.entradas)} (${miles(E.n)} entradas)\n`+
     `Adelantos: ${fmt(A.total)}\n\nDebe haber en caja: ${fmt(debe)}\nHay en caja: ${fmt(hay)}\nDiferencia: ${estado(dif,'Caja correcta')}\n\n`+
     `Entrega actual: ${fmt(sumB(act,BILLETES))}\n${lineasBilletes(act)}`+(bo?`\n\nCierre de fichas: ${fmt(sumB(S.cierre,BILLETES))}\n${lineasBilletes(S.cierre)}`:'');
   return {titulo:'Cierre del arqueo',html,text};
