@@ -21,6 +21,7 @@ Una vez instalada funciona sin internet. Cuando subas una versión nueva a GitHu
 
 ## Uso rápido
 
+- **Pantalla de inicio:** si no hay torneo iniciado, la app muestra solo **Nuevo torneo** y el enlace **Historial** (con clave).
 - **Arqueo:** valor de inscripción, anticipadas, inscripciones, recompras, cargo y fichas que quedan, y el conteo de caja (lo que hay ahora).
 - **Entregas anticipadas:** armá la entrega y tocá **Registrar**. Los billetes se descuentan solos del conteo. Se puede imprimir o compartir (texto o imagen).
 - **Cierre total:** cierre de fichas (se entrega aparte) y conciliación por billete, cada uno con su comprobante.

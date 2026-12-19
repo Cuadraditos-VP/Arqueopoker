@@ -170,6 +170,14 @@ input.cell.shake{animation:shake .25s 2;border-color:var(--chip)}
 .difbox.ok{background:linear-gradient(180deg,#E8F5EE,#D3ECDF);border-color:#86C2A0;color:#1F6B47;justify-content:flex-start;text-align:left}
 .difbox .pulgar{width:110px;height:110px;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
 .ini-t{text-align:left!important;font-size:18px!important}
+.inicio{position:fixed;inset:0;z-index:20;background:#E7E3DC;display:flex;align-items:center;justify-content:center;padding:24px}
+.inicio-box{background:#24543F;color:#fff;border-radius:14px;padding:36px 28px 26px;width:min(420px,100%);display:grid;gap:22px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.inicio-box h1{font-size:26px;letter-spacing:.08em;text-transform:uppercase;color:#fff}
+.inicio-nuevo{font:700 22px Calibri,Carlito,"Segoe UI",system-ui,sans-serif;background:#fff;color:#24543F;border:0;border-radius:10px;padding:18px 16px;cursor:pointer;min-height:64px}
+.inicio-nuevo:hover{background:#EEF6F1}
+.inicio-hist{background:none;border:0;color:#CFE6DA;font:600 16px Calibri,Carlito,"Segoe UI",system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:6px;justify-self:center}
+.inicio-hist:hover{color:#fff}
+.hist-volver{margin-left:auto}
 .ini-f>.ini-jefe{font-weight:700;font-size:15px;min-height:1.2em;color:#2F7D5B}.ini-f>.ini-jefe.mal{color:#B3261E}
 .ini-box{max-height:92vh;overflow:auto}
 .info-torneo{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 18px;color:#E8F3EC;font-size:18px;margin-top:4px}
@@ -718,7 +726,7 @@ td,.result b,.valor input.cell,.difbox{font-variant-numeric:tabular-nums lining-
   <!-- HOJA 4: HISTORIAL -->
   <div class="sheet" id="sheet-historial" role="tabpanel" aria-labelledby="tab-historial" hidden>
     <section class="card">
-      <div class="card-head"><h2>Historial de cierres</h2><span class="muted" id="hCant"></span></div>
+      <div class="card-head"><h2>Historial de cierres</h2><span class="muted" id="hCant"></span><button class="btn small hist-volver" type="button" id="histVolver" hidden>Volver al inicio</button></div>
       <p class="note">Cada vez que tocás “Cerrar arqueo”, la noche queda guardada acá. Si volvés a cerrar la misma noche, se actualiza ese cierre. Los datos se guardan en este navegador: descargá una copia de seguridad cada tanto.</p>
       <div class="hist-btns">
         <button class="btn primary" type="button" id="btnCsv">Exportar a Excel</button>
@@ -758,6 +766,13 @@ td,.result b,.valor input.cell,.difbox{font-variant-numeric:tabular-nums lining-
     </div>
     <div class="fin-otros" id="finOtros">
     </div>
+  </div>
+</div>
+<div class="inicio" id="inicio" hidden>
+  <div class="inicio-box">
+    <h1>Torneo de Poker</h1>
+    <button type="button" class="inicio-nuevo" id="inicioNuevo">Nuevo torneo</button>
+    <button type="button" class="inicio-hist" id="inicioHist">Historial</button>
   </div>
 </div>
 <div class="dlg" id="ini" role="dialog" aria-modal="true" aria-labelledby="iniTit" hidden>
@@ -921,6 +936,7 @@ function showSheet(name){
   document.querySelectorAll('.tab[data-sheet]').forEach(t=>t.setAttribute('aria-selected',t.dataset.sheet===name));
   ['arqueo','entregas','cierre','historial'].forEach(s=>$('sheet-'+s).hidden=s!==name);
   try{localStorage.setItem(TABKEY,name)}catch(e){}
+  if(typeof verInicio==='function'){if(name!=='historial')inicioHist=false;verInicio()}
 }
 document.querySelectorAll('.tab[data-sheet]').forEach(t=>t.addEventListener('click',()=>showSheet(t.dataset.sheet)));
 let startTab='arqueo';try{startTab=localStorage.getItem(TABKEY)||'arqueo'}catch(e){}
@@ -1117,6 +1133,13 @@ resetBtn.addEventListener('click',()=>{
 const pill=(t,c)=>`<span class="pill ${c||''}">${t}</span>`;
 const dot=(id,c)=>{$(id).className='dot'+(c?' '+c:'')};
 
+// Pantalla de inicio: si no hay torneo iniciado, solo Nuevo torneo (y el Historial con clave)
+var inicioHist=false;
+function sinTorneo(){return !S.datosFijos&&!S.definitivo&&!(v(S.insc)||v(S.antic)||v(S.recomp)||sumB(S.caja,BILLETES)||sumB(S.cierre,BILLETES)||S.entregas.length||FICHAS.some(d=>v(S.fichas[d])))}
+function verInicio(){const st=sinTorneo();$('inicio').hidden=!st||inicioHist;$('histVolver').hidden=!st}
+$('inicioNuevo').addEventListener('click',()=>empezarTorneo());
+$('inicioHist').addEventListener('click',()=>pedirClave('Ver el historial de cierres.',()=>{inicioHist=true;renderHist();showSheet('historial');window.scrollTo(0,0)}));
+$('histVolver').addEventListener('click',()=>{inicioHist=false;showSheet('arqueo')});
 function update(){
   const bo=bounty();
   // Entradas
@@ -1225,6 +1248,7 @@ function update(){
   {const vacio=!(v(S.insc)||v(S.antic)||v(S.recomp)||sumB(S.caja,BILLETES)||sumB(S.cierre,BILLETES)||FICHAS.some(d=>v(S.fichas[d]))||S.entregas.length);
    const cerrado=!!S.definitivo;
    const rb=$('resetBox');if(rb)rb.hidden=!(vacio||cerrado);}
+  verInicio();
   save();
 }
 document.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click',()=>{if(S.datosFijos){if((b.dataset.b==='1')!==bounty())toast('El tipo de torneo quedó fijo. Para cambiarlo: menú ☰ › Corregir datos del torneo.');return}S.bounty=b.dataset.b==='1';update()}));
@@ -1740,8 +1764,8 @@ $('fdlg').addEventListener('keydown',ev=>{
 
 buildInputs();renderEntregas();update();renderSelector();
 if(S.definitivo)setTimeout(mostrarFin,300);
-// Si no hay torneo cargado, se piden los datos al abrir
-if(!S.datosFijos&&!(v(S.insc)||v(S.antic)||v(S.recomp)||sumB(S.caja,BILLETES)||S.entregas.length||FICHAS.some(d=>v(S.fichas[d]))))empezarTorneo();
+// Si no hay torneo cargado se ve la pantalla de inicio (verInicio, desde update)
+if(sinTorneo())showSheet('arqueo');
 })();
 // ===== Modo "Ajustar tamaños": medir y dictar medidas exactas =====
 (function(){
