@@ -28,7 +28,7 @@ Una vez instalada funciona sin internet. Cuando subas una versión nueva a GitHu
 - **Cierre de poker en ticket (80 mm):** sale horizontal en 3 columnas (datos, billetes y firmas), con letra grande. Si la ticketera no lo imprime bien, usá **Ticket vertical (reserva)**.
 - **Cerrar arqueo:** guarda la noche en el **Historial** y ofrece imprimir o compartir.
 - **Historial:** ver o reimprimir cierres anteriores, **Exportar a Excel** (.csv) y **Descargar / Restaurar copia de seguridad**.
-- **Nuevo arqueo:** empieza una noche nueva. Mantiene el valor de inscripción y el cargo de fichas.
+- **Nuevo arqueo:** empieza una noche nueva. Mantiene el valor de inscripción; el cargo de fichas aparece en $ 30.000.000 (se puede cambiar).
 - **Nuevo torneo**, **Agregar torneo** y **Corregir datos del torneo:** no piden clave. Al corregir, el jefe queda fijo (el legajo logueado que inició el torneo). Al empezar o agregar se ingresa el **legajo del jefe** a cargo y la app muestra su nombre. Solo se aceptan los legajos de la lista de jefes (Grupo 1 y Grupo 2).
 - **Clave** para *Ajustar tamaños*, *Anular* entregas y *Borrar* cierres del historial: 1318.
 

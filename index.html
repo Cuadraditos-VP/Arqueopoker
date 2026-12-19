@@ -1090,12 +1090,13 @@ $('finHist').addEventListener('click',()=>{cerrarFin();pedirClave('Ver el histor
 // Al cerrar el comprobante del cierre definitivo, aparece la ventana final
 let finPend=false;
 new MutationObserver(()=>{if(finPend&&$('dlg').hidden){finPend=false;setTimeout(mostrarFin,150)}}).observe($('dlg'),{attributes:true,attributeFilter:['hidden']});
-function empezarTorneo(){pedirDatos('Nuevo torneo',{valor:S.valor,bounty:S.bounty,cargo:S.cargo},d=>{
+const CARGO_DEF=30000000; // cargo de fichas que aparece por defecto al empezar un torneo (se puede cambiar)
+function empezarTorneo(){pedirDatos('Nuevo torneo',{valor:S.valor,bounty:S.bounty,cargo:CARGO_DEF},d=>{
   const tema=S.tema||0;S=VACIO();S.tema=tema;cur.S=S;
   // los demás torneos ya cerrados (están en el historial) se quitan de la pantalla
   T.lista=T.lista.filter(x=>x===cur||!x.S.definitivo);
   aplicarDatos(d);renderSelector();showSheet('arqueo');toast('Torneo iniciado. Los datos quedan bloqueados.',true)})}
-function agregarTorneo(){pedirDatos('Agregar torneo',{valor:S.valor,bounty:S.bounty,cargo:S.cargo,fecha:S.fecha},d=>{
+function agregarTorneo(){pedirDatos('Agregar torneo',{valor:S.valor,bounty:S.bounty,cargo:CARGO_DEF,fecha:S.fecha},d=>{
   cur.S=S;const t={id:'t'+Date.now(),S:VACIO()};
   {const usados=T.lista.map(x=>x.S.tema||0);let k=0;while(usados.includes(k)&&k<4)k++;t.S.tema=usados.includes(k)?T.lista.length%5:k}T.lista.push(t);cur=t;T.activo=t.id;S=t.S;
   aplicarDatos(d);renderSelector();showSheet('arqueo');toast('Torneo "'+d.nombre+'" agregado. Cambiá de torneo con los botones de arriba.',true)},'agregar')}
