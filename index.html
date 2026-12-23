@@ -1339,15 +1339,15 @@ function docEntrega(e){
   const tk={nombre:nomTorneo(),sub:`Adelanto ${n} · ${fechaHoy()} ${e.hora||''} hs`,
     cuentas:[['Acumulado',fmt(acum)],['Este adelanto',fmt(total)]],
     tablas:[{cols:['Billete','Cantidad','Subtotal'],rows:filas,total:['Total','',fmt(total)]}]};
-  return {titulo:`Adelanto ${n}`,html,text,tk};
+  return {titulo:`Adelanto ${n}`,html,text,tk,personal:datosPersonal()};
 }
 // ===== Comprobantes de cierre "como se ven en pantalla" =====
 const PAL={poker:{a:'#2F7D5B',th:'#CFE5DA',s:'#EEF6F1'},fichas:{a:'#2F5F8A',th:'#D3E0EC',s:'#EFF4F9'}};
 function tablaCard(t){ // t:{cols,rows,total}
   return `<table class="t4"><thead><tr>${t.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}${t.total?`<tr class="tot">${t.total.map(x=>`<td>${x}</td>`).join('')}</tr>`:''}</tbody></table>`;
 }
-// Jefe y cajeros con el legajo entre paréntesis, para los cierres impresos (A4 y ticket)
-function personalCierre(){
+// Jefe y cajeros con el legajo entre paréntesis, para los comprobantes impresos (A4 y ticket)
+function datosPersonal(){
   const n=t=>String(t||'').replace(/\(\s*Leg\.?\s*/gi,'(');
   return {jefe:n(S.jefe),cajeros:n(S.cajeros)};
 }
@@ -1358,7 +1358,7 @@ function docDesdeCard(card,text,titulo){
     ${card.cuentas?card.cuentas.map(([a,b])=>kv(a,b,true)).join(''):''}
     ${card.tablas.map(t=>(t.nombre?`<h2>${t.nombre}</h2>`:'')+tablaCard(t)).join('')}
     ${card.pie.map(([a,b,ch])=>kv(a,b,ch)).join('')}${firmas}`;
-  return {titulo,html,text,card,personal:personalCierre()};
+  return {titulo,html,text,card,personal:datosPersonal()};
 }
 function docPoker(){
   const D=S.definitivo,tit=D?'Cierre definitivo de poker':'Cierre Final de Poker',bo=bounty();
@@ -1446,7 +1446,7 @@ function docCierre(meta){
     `Vendido hoy: ${fmt(E.entradas)} (${miles(E.n)} entradas)\n`+(bo?`Fichas vendidas: ${fmt(vendidas)}\n`:'')+
     `Adelantos: ${fmt(A.total)}\n\nDebe haber en caja: ${fmt(debe)}\nHay en caja: ${fmt(hay)}\nDiferencia: ${estado(dif,'Caja correcta')}\n\n`+
     `Entrega actual: ${fmt(sumB(act,BILLETES))}\n${lineasBilletes(act)}`+(bo?`\n\nCierre de fichas: ${fmt(sumB(S.cierre,BILLETES))}\n${lineasBilletes(S.cierre)}`:'');
-  return {titulo:'Cierre del arqueo',html,text,personal:personalCierre()};
+  return {titulo:'Cierre del arqueo',html,text,personal:datosPersonal()};
 }
 
 // ===== Ticket para impresora térmica de 80 mm (42 caracteres por renglón) =====
