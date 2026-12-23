@@ -28,7 +28,7 @@ Una vez instalada funciona sin internet. Cuando subas una versión nueva a GitHu
 - **Cierre de poker y adelantos en ticket (80 mm):** salen horizontal en 3 columnas (datos, billetes y firmas), con letra grande. Si la ticketera no los imprime bien, usá **Ticket vertical (reserva)**.
 - **Cerrar arqueo:** guarda la noche en el **Historial** y ofrece imprimir o compartir.
 - **Historial:** ver o reimprimir cierres anteriores y **Descargar / Restaurar copia de seguridad**.
-- **Nuevo arqueo:** empieza una noche nueva. El valor de inscripción aparece vacío (hay que escribirlo cada vez); el cargo de fichas aparece en $ 30.000.000 (se puede cambiar).
+- **Nuevo arqueo:** empieza una noche nueva. El valor de inscripción aparece vacío (hay que escribirlo cada vez); el cargo de fichas aparece en $ 30.000.000 (se puede cambiar) y, con bounty y ese cargo, ya aparecen cargadas 20 fichas de $ 1.000.000 y 200 de $ 50.000.
 - **Nuevo torneo**, **Agregar torneo** y **Corregir datos del torneo:** no piden clave. Al corregir, el jefe queda fijo (el legajo logueado que inició el torneo). Al empezar o agregar se ingresa el **legajo del jefe** a cargo y la app muestra su nombre. Solo se aceptan los legajos de la lista de jefes (Grupo 1 y Grupo 2). Los **cajeros** también se cargan por legajo (lista de la programación de cajeros).
 - **Clave** para *Ajustar tamaños*, *Anular* entregas y *Borrar* cierres del historial: 1318.
 

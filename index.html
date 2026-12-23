@@ -1090,7 +1090,16 @@ $('iniForm').addEventListener('submit',ev=>{ev.preventDefault();
 });
 $('iniNo').onclick=()=>{$('ini').hidden=true;iniOk=null;verInicio()};
 $('ini').addEventListener('keydown',e=>{if(e.key==='Escape'){$('ini').hidden=true;iniOk=null;verInicio()}});
-function aplicarDatos(d){S.valor=d.valor;S.bounty=d.bounty;S.cargo=d.cargo;S.fecha=d.fecha;S.jefe=d.jefe;S.jefeLeg=d.jefeLeg;S.cajLeg=d.cajLeg;S.cajeros=d.cajeros;S.nombre=d.nombre;S.datosFijos=true;buildInputs();renderEntregas();update()}
+// Fichas que aparecen cargadas al empezar un torneo con bounty: suman el cargo de siempre ($ 30.000.000).
+// Con otro cargo no se cargan (no coincidirían) y hay que contarlas.
+const FICHAS_DEF={1000000:20,50000:200};
+const fichasEnDef=()=>Object.keys(S.fichas||{}).every(d=>v(S.fichas[d])===(FICHAS_DEF[d]||0))&&Object.keys(FICHAS_DEF).every(d=>v((S.fichas||{})[d])===FICHAS_DEF[d]);
+function ponerFichasDef(){
+  const van=bounty()&&v(S.cargo)===sumF(FICHAS_DEF)&&Object.keys(FICHAS_DEF).every(d=>FICHAS.includes(Number(d)));
+  if(van){if(!Object.values(S.fichas||{}).some(n=>v(n)>0))S.fichas={...zeros(FICHAS),...FICHAS_DEF}}
+  else if(fichasEnDef())S.fichas=zeros(FICHAS);
+}
+function aplicarDatos(d){S.valor=d.valor;S.bounty=d.bounty;S.cargo=d.cargo;S.fecha=d.fecha;S.jefe=d.jefe;S.jefeLeg=d.jefeLeg;S.cajLeg=d.cajLeg;S.cajeros=d.cajeros;S.nombre=d.nombre;S.datosFijos=true;ponerFichasDef();buildInputs();renderEntregas();update()}
 // Pantalla final (torneo cerrado): Nuevo torneo (con legajo del jefe) e Historial (con clave)
 const finDlg=$('finDlg'),cerrarFin=()=>{finDlg.hidden=true};
 function mostrarFin(){if(!S.definitivo)return;
@@ -1284,7 +1293,7 @@ function update(){
   document.documentElement.setAttribute('data-tema',S.tema||0);
   if(typeof actualizarDefinitivo==='function')actualizarDefinitivo();
   // "Nuevo torneo" solo aparece cuando no hay un torneo abierto (vacío o con cierre definitivo)
-  {const vacio=!(v(S.insc)||v(S.antic)||v(S.recomp)||sumB(S.caja,BILLETES)||sumB(S.cierre,BILLETES)||FICHAS.some(d=>v(S.fichas[d]))||S.entregas.length);
+  {const vacio=!(v(S.insc)||v(S.antic)||v(S.recomp)||sumB(S.caja,BILLETES)||sumB(S.cierre,BILLETES)||(FICHAS.some(d=>v(S.fichas[d]))&&!fichasEnDef())||S.entregas.length);
    const cerrado=!!S.definitivo;
    const rb=$('resetBox');if(rb)rb.hidden=!(vacio||cerrado);}
   verInicio();
