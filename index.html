@@ -413,6 +413,12 @@ th,.card-head h2,.summary .eyebrow,.top .tab{color:#5A3A2C}
 .tkh .c1 .t1{font-size:6.2mm;font-weight:800;line-height:1.15}
 .tkh .c1 .t2{font-size:5.6mm;font-weight:800;line-height:1.15}
 .tkh .c1 .sub{font-size:4.3mm}
+.tkh .c1 .per{font-size:4.3mm;line-height:1.25}
+.tkh .c1 .per b{font-weight:800}
+.tkh .c1 .per i{visibility:hidden;font-style:normal}
+.tkh .c1:has(.per){width:96mm;gap:.8mm}
+.tkh .c1:has(.per) .tkv{padding:.5mm 0;line-height:1.15}
+.doc .tkh .c1:has(.per) .sub{margin:0;font-size:4.1mm;line-height:1.2}
 .tkh .c1 .tkv{display:flex;justify-content:space-between;border-bottom:1px solid #000;padding:1.2mm 0;font-size:5.2mm}
 .tkh .c1 .tkv:first-of-type{margin-top:auto}
 .tkh .c1 .tkv.tot{font-weight:800;border-bottom:0}
@@ -1335,17 +1341,19 @@ const PAL={poker:{a:'#2F7D5B',th:'#CFE5DA',s:'#EEF6F1'},fichas:{a:'#2F5F8A',th:'
 function tablaCard(t){ // t:{cols,rows,total}
   return `<table class="t4"><thead><tr>${t.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}${t.total?`<tr class="tot">${t.total.map(x=>`<td>${x}</td>`).join('')}</tr>`:''}</tbody></table>`;
 }
-// Jefe y cajeros con el legajo entre paréntesis, para el cierre en hoja A4
-function personalA4(){
-  const n=t=>esc(String(t||'').replace(/\(\s*Leg\.?\s*/gi,'('));
-  return (S.jefe?kv('Jefe:',n(S.jefe)):'')+(S.cajeros?kv('Cajeros:',n(S.cajeros)):'');
+// Jefe y cajeros con el legajo entre paréntesis, para los cierres impresos (A4 y ticket)
+function personalCierre(){
+  const n=t=>String(t||'').replace(/\(\s*Leg\.?\s*/gi,'(');
+  return {jefe:n(S.jefe),cajeros:n(S.cajeros)};
 }
+const cajerosLista=per=>per.cajeros.split(/(?<=\)),\s*/).filter(Boolean);
+const personalA4=per=>(per.jefe?kv('Jefe:',esc(per.jefe)):'')+(per.cajeros?kv('Cajeros:',esc(per.cajeros)):'');
 function docDesdeCard(card,text,titulo){
   const html=`<h1>Torneo de Poker · ${esc(card.titulo)}</h1><p class="sub">${esc(card.sub)}</p>
     ${card.cuentas?card.cuentas.map(([a,b])=>kv(a,b,true)).join(''):''}
     ${card.tablas.map(t=>(t.nombre?`<h2>${t.nombre}</h2>`:'')+tablaCard(t)).join('')}
     ${card.pie.map(([a,b,ch])=>kv(a,b,ch)).join('')}${firmas}`;
-  return {titulo,html,text,card,personal:personalA4()};
+  return {titulo,html,text,card,personal:personalCierre()};
 }
 function docPoker(){
   const D=S.definitivo,tit=D?'Cierre definitivo de poker':'Cierre Final de Poker',bo=bounty();
@@ -1433,7 +1441,7 @@ function docCierre(meta){
     `Vendido hoy: ${fmt(E.entradas)} (${miles(E.n)} entradas)\n`+(bo?`Fichas vendidas: ${fmt(vendidas)}\n`:'')+
     `Adelantos: ${fmt(A.total)}\n\nDebe haber en caja: ${fmt(debe)}\nHay en caja: ${fmt(hay)}\nDiferencia: ${estado(dif,'Caja correcta')}\n\n`+
     `Entrega actual: ${fmt(sumB(act,BILLETES))}\n${lineasBilletes(act)}`+(bo?`\n\nCierre de fichas: ${fmt(sumB(S.cierre,BILLETES))}\n${lineasBilletes(S.cierre)}`:'');
-  return {titulo:'Cierre del arqueo',html,text,personal:personalA4()};
+  return {titulo:'Cierre del arqueo',html,text,personal:personalCierre()};
 }
 
 // ===== Ticket para impresora térmica de 80 mm (42 caracteres por renglón) =====
@@ -1449,7 +1457,8 @@ function ticketLineas(doc){
   for(const el of tmp.children){
     const tg=el.tagName;
     if(tg==='H1'){txt(el).split(' · ').forEach(p=>centro(p.toUpperCase(),true))}
-    else if(tg==='P'&&el.classList.contains('sub')){txt(el).split(' · ').forEach(p=>centro(p));sep()}
+    else if(tg==='P'&&el.classList.contains('sub')){txt(el).split(' · ').forEach(p=>centro(p));sep();
+      const per=doc.personal;if(per&&(per.jefe||per.cajeros)){if(per.jefe)par('Jefe:',per.jefe);cajerosLista(per).forEach((c,i)=>par(i?'':'Cajeros:',c));sep()}}
     else if(tg==='H2'){L.push({t:txt(el).toUpperCase(),b:true})}
     else if(tg==='P'&&el.classList.contains('kv')){const sp=el.children;par(txt(sp[0]),txt(sp[1]),!el.classList.contains('chico'))}
     else if(tg==='TABLE'){
@@ -1475,21 +1484,21 @@ function ticketLineas(doc){
 }
 // Cierre de poker y adelantos en 80 mm: horizontal, en 3 columnas (datos · billetes · firmas)
 const cardHorizontal=doc=>doc.tk||(doc.card&&doc.card.tipo==='poker'?doc.card:null);
-function htmlTicketHorizontal(card){
+function htmlTicketHorizontal(card,per){
   const t=card.tablas[0],nz=x=>/[1-9]/.test(x);
   const filas=t.rows.filter(r=>r.slice(1).some(nz));
   // la letra de la tabla se agranda según cuántas filas haya, para ocupar todo el ancho del papel
   const f=Math.max(3.6,Math.min(7,68/((filas.length+2)*1.85))).toFixed(2);
-  return `<div class="tkh" style="--f:${f}mm"><div class="c1"><div class="t1">Torneo de Poker</div><div class="t2">${esc(card.titulo)}</div><div class="sub">${esc(card.sub)}</div>
+  return `<div class="tkh" style="--f:${f}mm"><div class="c1"><div class="t1">Torneo de Poker</div><div class="t2">${esc(card.titulo)}</div><div class="sub">${esc(card.sub)}</div>${per&&(per.jefe||per.cajeros)?`<div class="per">${per.jefe?`<div>Jefe: <b>${esc(per.jefe)}</b></div>`:''}${cajerosLista(per).map((c,i)=>`<div>${i?'<i>Cajeros: </i>':'Cajeros: '}<b>${esc(c)}</b></div>`).join('')}</div>`:''}
     ${(card.cuentas||[]).map(([a,b],i,arr)=>`<div class="tkv${i===arr.length-1?' tot':''}"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('')}</div>
     <table><thead><tr>${t.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${filas.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}
     <tr class="tot">${t.total.map(x=>`<td>${esc(x)}</td>`).join('')}</tr></tbody></table>
     <div class="c3"><div class="firma">Entregó</div><div class="firma">Recibió</div></div></div>`;
 }
-function imprimirTicketHorizontal(card){
-  $('printArea').innerHTML=htmlTicketHorizontal(card);
+function imprimirTicketHorizontal(card,per){
+  $('printArea').innerHTML=htmlTicketHorizontal(card,per);
   // se mide el ancho real del contenido para saber cuánto papel usar
-  const m=document.createElement('div');m.className='doc';m.style.cssText='position:absolute;left:-10000px;top:0';m.innerHTML=htmlTicketHorizontal(card);document.body.appendChild(m);
+  const m=document.createElement('div');m.className='doc';m.style.cssText='position:absolute;left:-10000px;top:0';m.innerHTML=htmlTicketHorizontal(card,per);document.body.appendChild(m);
   const mm=96/25.4,largo=Math.ceil(m.firstChild.getBoundingClientRect().width/mm+10);m.remove();
   $('printArea').firstChild.style.transform='translateX(76mm) translateY(5mm) rotate(90deg)';
   let ps=document.getElementById('pageTicket');
@@ -1500,7 +1509,7 @@ function imprimirTicketHorizontal(card){
 }
 function imprimirTicket(doc,vertical){
   if(window.self!==window.top){toast('Para imprimir, abrí el archivo HTML en el navegador. Dentro de Claude no se puede.');return}
-  const hz=cardHorizontal(doc);if(!vertical&&hz)return imprimirTicketHorizontal(hz);
+  const hz=cardHorizontal(doc);if(!vertical&&hz)return imprimirTicketHorizontal(hz,doc.personal);
   const L=ticketLineas(doc);
   $('printArea').innerHTML='<div class="ticket">'+L.map(l=>`<div${l.b?' class="b"':''}>${esc(l.t)||'&nbsp;'}</div>`).join('')+'</div>';
   let ps=document.getElementById('pageTicket');
@@ -1514,7 +1523,7 @@ function imprimirTicket(doc,vertical){
 function imprimir(doc){
   if(window.self!==window.top){toast('Para imprimir, abrí el archivo HTML en el navegador. Dentro de Claude no se puede.');return}
   $('printArea').innerHTML=doc.html;
-  if(doc.personal){const sub=$('printArea').querySelector('.sub');if(sub)sub.insertAdjacentHTML('afterend','<div class="personal">'+doc.personal+'</div>')}
+  if(doc.personal&&(doc.personal.jefe||doc.personal.cajeros)){const sub=$('printArea').querySelector('.sub');if(sub)sub.insertAdjacentHTML('afterend','<div class="personal">'+personalA4(doc.personal)+'</div>')}
   window.print();
 }
 // Comprobante como imagen (para WhatsApp): se dibuja en un canvas, sin librerías
