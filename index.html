@@ -1293,7 +1293,11 @@ function update(){
 }
 document.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click',()=>{if(S.datosFijos){if((b.dataset.b==='1')!==bounty())toast('El tipo de torneo quedó fijo. Para cambiarlo: menú ☰ › Corregir datos del torneo.');return}S.bounty=b.dataset.b==='1';update()}));
 // ===== Comprobantes: imprimir y compartir =====
-const fechaLarga=()=>new Date().toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+// Fecha corta en los comprobantes: 23/12/26 (los cierres ya guardados tienen la fecha larga: se acorta al mostrarla)
+const fechaHoy=()=>new Date().toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'2-digit'});
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const fechaCorta=t=>{const m=/(\d{1,2}) de ([a-z]+) de (\d{4})/i.exec(t||''),i=m?MESES.indexOf(m[2].toLowerCase().replace('setiembre','septiembre')):-1;
+  return i<0?String(t||''):m[1].padStart(2,'0')+'/'+String(i+1).padStart(2,'0')+'/'+m[3].slice(2)};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function tablaBilletes(b,titulo,totLabel){
   const filas=BILLETES.filter(d=>v(b[d])).map(d=>`<tr><td>${fmt(d)}</td><td>${miles(v(b[d]))}</td><td>${fmt(d*v(b[d]))}</td></tr>`).join('')||'<tr><td colspan="3">Sin billetes</td></tr>';
@@ -1325,13 +1329,13 @@ function docEntrega(e){
   const regs=S.entregas.filter(x=>x.reg);let acum=0;
   for(const x of regs){acum+=sumB(x.b,BILLETES);if(x===e)break}
   const n=numero(e),total=sumB(e.b,BILLETES);
-  const html=`<h1>Torneo de Poker</h1><p class="sub">${S.nombre?esc(S.nombre)+' · ':''}Adelanto ${n} · ${esc(fechaLarga())} · ${esc(e.hora||'')} hs</p>
+  const html=`<h1>Torneo de Poker</h1><p class="sub">${S.nombre?esc(S.nombre)+' · ':''}Adelanto ${n} · ${esc(fechaHoy())} ${esc(e.hora||'')} hs</p>
     ${tablaBilletes(e.b,'Billete',false)}
     ${kv('Total de este adelanto',fmt(total))}${kv('Acumulado de la noche',fmt(acum),true)}${firmas}`;
-  const text=`Torneo de Poker · Adelanto ${n}\n${fechaLarga()} · ${e.hora||''} hs\n\n${lineasBilletes(e.b)}\n\nTotal de este adelanto: ${fmt(total)}\n(Acumulado de la noche: ${fmt(acum)})`;
+  const text=`Torneo de Poker · Adelanto ${n}\n${fechaHoy()} ${e.hora||''} hs\n\n${lineasBilletes(e.b)}\n\nTotal de este adelanto: ${fmt(total)}\n(Acumulado de la noche: ${fmt(acum)})`;
   // tk: datos para el ticket horizontal de 80 mm (mismo formato que el cierre de poker)
   const filas=BILLETES.filter(d=>v(e.b[d])).map(d=>[fmt(d),miles(v(e.b[d])),fmt(d*v(e.b[d]))]);
-  const tk={titulo:`Adelanto ${n}`,sub:(S.nombre?S.nombre+' · ':'')+`${fechaLarga()} · ${e.hora||''} hs`,
+  const tk={titulo:`Adelanto ${n}`,sub:(S.nombre?S.nombre+' · ':'')+`${fechaHoy()} ${e.hora||''} hs`,
     cuentas:[['Acumulado',fmt(acum)],['Este adelanto',fmt(total)]],
     tablas:[{cols:['Billete','Cantidad','Subtotal'],rows:filas,total:['Total','',fmt(total)]}]};
   return {titulo:`Adelanto ${n}`,html,text,tk};
@@ -1362,7 +1366,7 @@ function docPoker(){
   const act={};BILLETES.forEach(d=>act[d]=Math.max(0,v(S.caja[d])-(bo?v(S.cierre[d]):0)));
   const tAct=sumB(act,BILLETES),tAnt=sumB(ant,BILLETES),dif=tAct+tAnt-E.entradas;
   const insc=v(S.insc),antic=Math.min(v(S.antic),insc);
-  const card={tipo:'poker',titulo:tit,sub:(S.nombre?S.nombre+' · ':'')+`${D?D.fecha:fechaLarga()} · ${D?D.hora:nowTime()} hs · Inscripción ${fmt(E.valor)}`,
+  const card={tipo:'poker',titulo:tit,sub:(S.nombre?S.nombre+' · ':'')+`${D?fechaCorta(D.fecha):fechaHoy()} ${D?D.hora:nowTime()} hs · Inscripción ${fmt(E.valor)}`,
     cuentas:[['Anticipadas','= '+miles(antic)],['Insc. + recompras','= '+miles(E.n)],['Total','= '+miles(E.n+antic)]],
     tablas:[{cols:['Billete','Entrega actual','+ Adelantos','Vendido hoy'],
       rows:BILLETES.map(d=>[fmt(d),miles(act[d]),miles(ant[d]),miles(act[d]+ant[d])]),
@@ -1375,7 +1379,7 @@ function docFichas(){
   const DF=S.definitivoFichas,tit=DF?'Cierre definitivo de fichas':'Cierre de fichas';
   const quedan=sumF(S.fichas),apartado=sumB(S.cierre,BILLETES),cargo=v(S.cargo),suma=quedan+apartado,d=suma-cargo;
   const est=d===0?'Completa el cargo ✓':(d<0?'Faltan ':'Sobran ')+fmt(Math.abs(d));
-  const card={tipo:'fichas',titulo:tit,sub:(S.nombre?S.nombre+' · ':'')+`${DF?DF.fecha:fechaLarga()} · ${DF?DF.hora:nowTime()} hs`,
+  const card={tipo:'fichas',titulo:tit,sub:(S.nombre?S.nombre+' · ':'')+`${DF?fechaCorta(DF.fecha):fechaHoy()} ${DF?DF.hora:nowTime()} hs`,
     tablas:[
       {nombre:'Fichas que quedan',cols:['Ficha','Cantidad','Subtotal'],rows:[...new Set([...FICHAS,...Object.keys(S.fichas||{}).map(Number).filter(x=>v(S.fichas[x]))])].sort((a,b)=>b-a).map(x=>[fmt(x),miles(v(S.fichas[x])),fmt(x*v(S.fichas[x]))]),total:['Total que queda','',fmt(quedan)]},
       {nombre:'Billetes que se entregan',cols:['Billete','Cantidad','Subtotal'],rows:BILLETES.map(x=>[fmt(x),miles(v(S.cierre[x])),fmt(x*v(S.cierre[x]))]),total:['Total','',fmt(apartado)]}],
@@ -1423,11 +1427,11 @@ function renderCardPNG(card){
 }
 
 function docCierre(meta){
-  const F=meta?meta.fecha:fechaLarga(),Hh=meta?meta.hora:nowTime(),bo=bounty();
+  const F=meta?fechaCorta(meta.fecha):fechaHoy(),Hh=meta?meta.hora:nowTime(),bo=bounty();
   const E=datosEntradas(),A=datosEntregas(),act=entregaActual();
   const quedan=sumF(S.fichas),vendidas=bo&&Object.values(S.fichas||{}).some(n=>v(n)>0)?v(S.cargo)-quedan:0;
   const hay=sumB(S.caja,BILLETES),debe=E.entradas+vendidas-A.total,dif=hay-debe;
-  const html=`<h1>Torneo de Poker · Cierre</h1><p class="sub">${S.nombre?esc(S.nombre)+' · ':''}${esc(F)} · ${esc(Hh)} hs · ${bo?'Con bounty':'Sin bounty'} · Inscripción ${fmt(E.valor)}</p>
+  const html=`<h1>Torneo de Poker · Cierre</h1><p class="sub">${S.nombre?esc(S.nombre)+' · ':''}${esc(F)} ${esc(Hh)} hs · ${bo?'Con bounty':'Sin bounty'} · Inscripción ${fmt(E.valor)}</p>
     <h2>Entradas</h2>${E.html}
     ${bo?kv('Fichas vendidas',fmt(vendidas)):''}
     <h2>Adelantos</h2>${A.html}
@@ -1437,7 +1441,7 @@ function docCierre(meta){
       <tr class="tot"><td>Diferencia</td><td>${estado(dif,'Caja correcta')}</td></tr></tbody></table>
     <h2>Entrega actual</h2>${tablaBilletes(act)}
     ${bo?`<h2>Cierre de fichas (aparte)</h2>${tablaBilletes(S.cierre)}`:''}${firmas}`;
-  const text=`Torneo de Poker · Cierre\n${F} · ${Hh} hs · ${bo?'Con bounty':'Sin bounty'}\n\n`+
+  const text=`Torneo de Poker · Cierre\n${F} ${Hh} hs · ${bo?'Con bounty':'Sin bounty'}\n\n`+
     `Vendido hoy: ${fmt(E.entradas)} (${miles(E.n)} entradas)\n`+(bo?`Fichas vendidas: ${fmt(vendidas)}\n`:'')+
     `Adelantos: ${fmt(A.total)}\n\nDebe haber en caja: ${fmt(debe)}\nHay en caja: ${fmt(hay)}\nDiferencia: ${estado(dif,'Caja correcta')}\n\n`+
     `Entrega actual: ${fmt(sumB(act,BILLETES))}\n${lineasBilletes(act)}`+(bo?`\n\nCierre de fichas: ${fmt(sumB(S.cierre,BILLETES))}\n${lineasBilletes(S.cierre)}`:'');
@@ -1489,7 +1493,7 @@ function htmlTicketHorizontal(card,per){
   const filas=t.rows.filter(r=>r.slice(1).some(nz));
   // la letra de la tabla se agranda según cuántas filas haya, para ocupar todo el ancho del papel
   const f=Math.max(3.6,Math.min(7,68/((filas.length+2)*1.85))).toFixed(2);
-  return `<div class="tkh" style="--f:${f}mm"><div class="c1"><div class="t1">Torneo de Poker</div><div class="t2">${esc(card.titulo)}</div><div class="sub">${esc(card.sub)}</div>${per&&(per.jefe||per.cajeros)?`<div class="per">${per.jefe?`<div>Jefe: <b>${esc(per.jefe)}</b></div>`:''}${cajerosLista(per).map((c,i)=>`<div>${i?'<i>Cajeros: </i>':'Cajeros: '}<b>${esc(c)}</b></div>`).join('')}</div>`:''}
+  return `<div class="tkh" style="--f:${f}mm"><div class="c1"><div class="t1">Torneo de Poker</div><div class="t2">${esc(card.titulo)}</div><div class="sub">${esc(card.sub).replace('Inscripción $','Insc. $').replace(/\$\s/g,'$&nbsp;')}</div>${per&&(per.jefe||per.cajeros)?`<div class="per">${per.jefe?`<div>Jefe: <b>${esc(per.jefe)}</b></div>`:''}${cajerosLista(per).map((c,i)=>`<div>${i?'<i>Cajeros: </i>':'Cajeros: '}<b>${esc(c)}</b></div>`).join('')}</div>`:''}
     ${(card.cuentas||[]).map(([a,b],i,arr)=>`<div class="tkv${i===arr.length-1?' tot':''}"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('')}</div>
     <table><thead><tr>${t.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${filas.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}
     <tr class="tot">${t.total.map(x=>`<td>${esc(x)}</td>`).join('')}</tr></tbody></table>
@@ -1637,7 +1641,7 @@ function calcular(st){
 const difTexto=d=>d===0?'Correcto':(d<0?'Faltante ':'Sobrante ')+fmt(Math.abs(d));
 function registrarCierre(){
   const now=new Date();
-  const reg={id:S.cierreId||('c'+now.getTime()),fecha:now.toISOString(),fechaTxt:fechaLarga(),hora:nowTime(),estado:JSON.parse(JSON.stringify(S))};
+  const reg={id:S.cierreId||('c'+now.getTime()),fecha:now.toISOString(),fechaTxt:fechaHoy(),hora:nowTime(),estado:JSON.parse(JSON.stringify(S))};
   delete reg.estado.cierreId;
   const i=H.findIndex(x=>x.id===reg.id);
   if(i>=0)H[i]=reg;else H.unshift(reg);
@@ -1648,7 +1652,7 @@ function registrarCierre(){
 function registrarCierreTipo(tipo){
   const k='cierreId_'+tipo,now=new Date();
   const est=JSON.parse(JSON.stringify(S));delete est.cierreId;delete est.cierreId_poker;delete est.cierreId_fichas;
-  const reg={id:S[k]||(tipo[0]+now.getTime()),tipo,fecha:now.toISOString(),fechaTxt:fechaLarga(),hora:nowTime(),estado:est};
+  const reg={id:S[k]||(tipo[0]+now.getTime()),tipo,fecha:now.toISOString(),fechaTxt:fechaHoy(),hora:nowTime(),estado:est};
   const i=H.findIndex(x=>x.id===reg.id);if(i>=0)H[i]=reg;else H.unshift(reg);
   S[k]=reg.id;save();saveH();renderHist();
 }
