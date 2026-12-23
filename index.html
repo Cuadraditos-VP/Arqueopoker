@@ -1493,7 +1493,7 @@ function htmlTicketHorizontal(card,per){
   const filas=t.rows.filter(r=>r.slice(1).some(nz));
   // la letra de la tabla se agranda según cuántas filas haya, para ocupar todo el ancho del papel
   const f=Math.max(3.6,Math.min(7,68/((filas.length+2)*1.85))).toFixed(2);
-  return `<div class="tkh" style="--f:${f}mm"><div class="c1"><div class="t1">Torneo de Poker</div><div class="t2">${esc(card.titulo)}</div><div class="sub">${esc(card.sub).replace('Inscripción $','Insc. $').replace(/\$\s/g,'$&nbsp;')}</div>${per&&(per.jefe||per.cajeros)?`<div class="per">${per.jefe?`<div>Jefe: <b>${esc(per.jefe)}</b></div>`:''}${cajerosLista(per).map((c,i)=>`<div>${i?'<i>Cajeros: </i>':'Cajeros: '}<b>${esc(c)}</b></div>`).join('')}</div>`:''}
+  return `<div class="tkh" style="--f:${f}mm"><div class="c1"><div class="t1">Torneo de Poker</div><div class="t2">${esc(card.titulo)}</div><div class="sub">${esc(card.sub).replace('Inscripción $','Insc. $').replace(/\$\s/g,'$$\u00a0')}</div>${per&&(per.jefe||per.cajeros)?`<div class="per">${per.jefe?`<div>Jefe: <b>${esc(per.jefe)}</b></div>`:''}${cajerosLista(per).map((c,i)=>`<div>${i?'<i>Cajeros: </i>':'Cajeros: '}<b>${esc(c)}</b></div>`).join('')}</div>`:''}
     ${(card.cuentas||[]).map(([a,b],i,arr)=>`<div class="tkv${i===arr.length-1?' tot':''}"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('')}</div>
     <table><thead><tr>${t.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${filas.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}
     <tr class="tot">${t.total.map(x=>`<td>${esc(x)}</td>`).join('')}</tr></tbody></table>
